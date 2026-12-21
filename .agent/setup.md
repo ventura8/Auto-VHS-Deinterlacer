@@ -1,8 +1,9 @@
 # Setup Guide
 
-Optional error reporting and processing analytics use the main dependency group.
-See [Better Stack setup](../docs/BETTER_STACK.md) for separate credentials and
-opt-ins. No telemetry credentials are bundled by installers.
+Default-on error reporting and processing analytics use the main dependency group.
+See [Better Stack setup](../docs/BETTER_STACK.md) for the public ingestion DSN and
+opt-outs. Installers bundle the public submission DSN only.
+Set `AUTO_VHS_TELEMETRY_ENABLED=false` to disable both signals.
 
 ## Prerequisites
 

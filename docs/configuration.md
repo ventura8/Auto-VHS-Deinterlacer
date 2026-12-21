@@ -1,7 +1,7 @@
 # Configuration
 
 Better Stack errors and analytics are configured through environment variables,
-with independent opt-ins and credentials. See [Better Stack](BETTER_STACK.md).
+enabled by default with a bundled public DSN and global/independent opt-outs. See [Better Stack](BETTER_STACK.md).
 
 The project uses `config.yaml` as the central source of truth.
 

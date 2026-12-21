@@ -10,8 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  verify-source-ci:
+    name: "Verify native CI for tagged commit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Require successful main-branch source verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successful_runs=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&branch=main&status=success" \
+            --jq '.workflow_runs | length')
+          if [[ "$successful_runs" -eq 0 ]]; then
+            echo "::error::The exact tagged commit must pass Studio Quality CI on main before release."
+            exit 1
+          fi
+
   package-release-artifacts:
     name: "📦 Package ${{ matrix.platform }} release artifact"
+    needs: verify-source-ci
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read
@@ -124,10 +144,8 @@ jobs:
 
       - name: Install macOS media prerequisites
         if: matrix.macos
-        run: |
-          # Hosted runners can retain an obsolete untrusted AWS tap.
-          brew untap aws/tap >/dev/null 2>&1 || true
-          brew install ffmpeg vapoursynth ffms2
+        timeout-minutes: 15
+        run: bash tools/ci/install_macos_media.sh
 
       - name: Download the packaged release artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2

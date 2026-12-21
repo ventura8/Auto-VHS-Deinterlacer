@@ -13,7 +13,8 @@ Status: pass, all analyzed files are grade A.
 | modules/core/__init__.py | A | 100.00 |
 | modules/core/config.py | A | 31.70 |
 | modules/core/patch_havsfunc.py | A | 21.67 |
-| modules/core/telemetry.py | A | 36.81 |
+| modules/core/telemetry.py | A | 38.83 |
+| modules/core/telemetry_transport.py | A | 46.68 |
 | modules/core/utils.py | A | 19.43 |
 | modules/runtime/__init__.py | A | 100.00 |
 | modules/runtime/encoders.py | A | 84.31 |
@@ -23,7 +24,7 @@ Status: pass, all analyzed files are grade A.
 | modules/runtime/vspipe.py | A | 31.23 |
 | modules/runtime/vspipe_native.py | A | 37.93 |
 | modules/runtime/workspace.py | A | 52.61 |
-| tests/conftest.py | A | 78.95 |
+| tests/conftest.py | A | 78.15 |
 | tests/e2e/conftest.py | A | 58.91 |
 | tests/e2e/test_dockurr_containers.py | A | 37.72 |
 | tests/e2e/test_e2e_installed_scenarios.py | A | 50.22 |
@@ -42,7 +43,7 @@ Status: pass, all analyzed files are grade A.
 | tests/integration/test_sync_logic.py | A | 70.01 |
 | tests/native/test_native_modules.py | A | 21.07 |
 | tests/native/test_patch_havsfunc.py | A | 32.92 |
-| tests/unit/conftest.py | A | 100.00 |
+| tests/unit/conftest.py | A | 58.49 |
 | tests/unit/test_av1_level_guard.py | A | 80.92 |
 | tests/unit/test_config_validation.py | A | 26.75 |
 | tests/unit/test_coverage_paths.py | A | 56.15 |
@@ -58,7 +59,8 @@ Status: pass, all analyzed files are grade A.
 | tests/unit/test_qtgmc_fallback.py | A | 61.32 |
 | tests/unit/test_results.py | A | 48.21 |
 | tests/unit/test_runtime_helpers.py | A | 21.23 |
-| tests/unit/test_telemetry.py | A | 21.74 |
+| tests/unit/test_telemetry.py | A | 23.05 |
+| tests/unit/test_telemetry_public.py | A | 40.46 |
 | tests/unit/test_version_reporting.py | A | 54.09 |
 | tests/unit/test_vpy_import_isolation.py | A | 40.11 |
 | tests/unit/test_vspipe_environment.py | A | 55.51 |

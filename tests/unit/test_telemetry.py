@@ -8,39 +8,11 @@ import threading
 import time
 from pathlib import Path
 
-import msgpack
 import pytest
 import requests
-from sentry_sdk.transport import HttpTransport
 
 from modules.core import telemetry, utils
 from modules.runtime import pipeline
-
-
-@pytest.fixture(name="delivery")
-def delivery_fixture(monkeypatch):
-    """Collect actual SDK envelopes and actual Logtail HTTP bodies offline."""
-    telemetry.close()
-    for name in ("AUTO_VHS_ERRORS_ENABLED", "AUTO_VHS_ANALYTICS_ENABLED"):
-        monkeypatch.setenv(name, "true")
-    monkeypatch.setenv("AUTO_VHS_BETTER_STACK_DSN", "https://test@s123.eu-central-1a.betterstackdata.com/123")
-    monkeypatch.setenv("AUTO_VHS_BETTER_STACK_SOURCE_TOKEN", "test-token")
-    monkeypatch.setenv("AUTO_VHS_BETTER_STACK_HOST", "https://s123.eu-central-1a.betterstackdata.com")
-    errors, logs = [], []
-
-    def envelope(_transport, payload):
-        errors.extend(item.payload.json for item in payload.items if item.type == "event")
-
-    def post(_session, _url, **kwargs):
-        logs.extend(msgpack.unpackb(kwargs["data"], raw=False))
-        response = requests.Response()
-        response.status_code = 202
-        return response
-
-    monkeypatch.setattr(HttpTransport, "capture_envelope", envelope)
-    monkeypatch.setattr(requests.Session, "post", post)
-    yield errors, logs
-    telemetry.close()
 
 
 @pytest.fixture(name="completed_delivery")
@@ -181,13 +153,13 @@ def test_real_process_failure_captures_exit_code(delivery):
     assert "private-media" not in json.dumps(delivery)
 
 
-def test_missing_token(delivery, monkeypatch):
-    """Missing analytics credentials leave Errors operational."""
+def test_missing_token_uses_public_dsn(delivery, monkeypatch):
+    """Public ingestion works without a private Logs token."""
     monkeypatch.delenv("AUTO_VHS_BETTER_STACK_SOURCE_TOKEN")
     with telemetry.session("test"):
         telemetry.failure("finalize")
     assert len(delivery[0]) == 1
-    assert not delivery[1]
+    assert delivery[1][1]["body"] == "pipeline.failed"
 
 
 @pytest.mark.usefixtures("delivery")

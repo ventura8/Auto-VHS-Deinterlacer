@@ -1,7 +1,8 @@
 # Validation Guide
 
 Telemetry tests exercise real SDK serialization with external delivery replaced.
-Keep both opt-ins disabled for ordinary tests. Release verification additionally
+The autouse test fixture disables telemetry globally for ordinary tests.
+Telemetry tests explicitly enable delivery against mocked external HTTP boundaries. Release verification additionally
 checks both live destinations using the controlled procedure in
 [Better Stack monitoring](../docs/BETTER_STACK.md).
 

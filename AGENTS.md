@@ -12,7 +12,7 @@ models for audio separation, hardware-adaptive threading, and
 audio-video synchronization.
 
 - **Version single source of truth**: Pinned in `pyproject.toml`
-  (`[project].version`, currently `1.2.0`).
+  (`[project].version`, currently `1.2.1`).
 - **Runtime Environment**: Windows-first on Python 3.12 (CPython
   64-bit) with virtualenv located at `.VENV`.
 
@@ -41,7 +41,8 @@ audio-video synchronization.
 - **Mocking Boundaries**: Mock only external boundaries (FFmpeg,
   external VSPipe binary, hardware probing). Never mock owned code.
 - **Telemetry**: Keep Better Stack Errors separate from routine Logs analytics.
-  Both destinations require independent opt-ins. Never forward raw local logs,
+  Both destinations default on; honor the global and independent opt-outs.
+  Bundle only the public submission DSN, never private Logs or management tokens. Never forward raw local logs,
   media paths, command arguments, exception text, locals, or credentials.
   Validate serialized SDK payloads and both live destinations before release;
   see [Better Stack](docs/BETTER_STACK.md).
