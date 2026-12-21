@@ -1,5 +1,10 @@
 # Validation Guide
 
+Telemetry tests exercise real SDK serialization with external delivery replaced.
+Keep both opt-ins disabled for ordinary tests. Release verification additionally
+checks both live destinations using the controlled procedure in
+[Better Stack monitoring](../docs/BETTER_STACK.md).
+
 ## Preferred Order
 
 1. Run the narrowest useful lint command.

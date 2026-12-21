@@ -63,6 +63,7 @@ import threading
 import time
 from pathlib import Path
 
+from modules.core import telemetry
 from modules.core.config import (
     AUDIO_BITRATE,
     AUDIO_CODEC,
@@ -82,6 +83,7 @@ from modules.core.utils import (
     check_requirements,
     cleanup_legacy_cache_dir,
     cleanup_temp_files,
+    get_app_version,
     get_cpu_name,
     get_duration,
     get_gpu_name,
@@ -98,6 +100,13 @@ from modules.core.utils import (
 )
 from modules.runtime.encoders import get_video_encoder_args, log_encoder_execution_path
 from modules.runtime.inputs import get_input_files
+from modules.runtime.results import calculate_batch_speed as _calculate_batch_speed
+from modules.runtime.results import format_batch_result_row as _format_batch_result_row
+from modules.runtime.results import format_batch_speed as _format_batch_speed
+from modules.runtime.results import format_elapsed as _format_elapsed
+from modules.runtime.results import format_speed as _format_speed
+from modules.runtime.results import get_batch_counts as _get_batch_counts
+from modules.runtime.results import get_speed_rows as _get_speed_rows
 from modules.runtime.vspipe import (
     create_vpy_script,
     get_vpy_info,
@@ -425,27 +434,14 @@ def _run_encoding_pipeline(vspipe_cmd, ffmpeg_cmd, duration_sec, offset_sec: flo
         if _pipeline_succeeded(p_ffmpeg, p_vspipe):
             return True
         failed_returncode = _get_pipeline_failure_code(p_ffmpeg, p_vspipe)
+        telemetry.failure("encode", failed_returncode)
         _log_ffmpeg_failure(failed_returncode, stderr_lines)
         return False
 
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+        telemetry.capture_exception(error, "encode")
         log_error(f"Unexpected error during processing: {error}")
         return False
-
-
-def _format_elapsed(seconds: float) -> str:
-    """Format elapsed seconds as HH:MM:SS."""
-    total_seconds = max(0, int(seconds))
-    h, rem = divmod(total_seconds, 3600)
-    m, s = divmod(rem, 60)
-    return f"{h:02d}:{m:02d}:{s:02d}"
-
-
-def _format_speed(speed_x: float | None) -> str:
-    """Format an effective pipeline speed multiplier."""
-    if speed_x is None or speed_x <= 0:
-        return "N/A"
-    return f"{speed_x:.2f}x"
 
 
 def _log_video_summary(input_path: Path, started_at: float, status: str, output_path: Path | None = None, speed_x: float | None = None):
@@ -524,6 +520,7 @@ def _rename_completed_output(temp_output: Path, output_file: Path) -> bool:
         temp_output.replace(output_file)
         return True
     except OSError as error:
+        telemetry.capture_exception(error, "finalize")
         log_error(f"Failed to rename temp output: {error}")
         return False
 
@@ -667,6 +664,7 @@ def _promote_segment(part_file: Path, segment_file: Path) -> bool:
         part_file.replace(segment_file)
         return True
     except OSError as error:
+        telemetry.capture_exception(error, "finalize")
         log_error(f"Failed to finalize segment {part_file.name}: {error}")
         return False
 
@@ -728,10 +726,12 @@ def _run_mux_command(cmd: list) -> bool:
     try:
         result = subprocess.run(cmd, check=False, capture_output=True)
     except (OSError, subprocess.SubprocessError) as error:
+        telemetry.capture_exception(error, "mux")
         log_error(f"Unexpected error during mux: {error}")
         return False
     if result.returncode == 0:
         return True
+    telemetry.failure("mux", result.returncode)
     _log_ffmpeg_failure(result.returncode, result.stderr.decode("utf-8", errors="replace").splitlines()[-20:])
     return False
 
@@ -855,57 +855,19 @@ def _process_batch(input_files: list[Path]) -> list[dict]:
         try:
             result = process_video(input_file)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
+            telemetry.capture_exception(error, "batch")
             log_error(f"[ERROR] Failed processing {input_file}: {error}")
-            results.append(_build_result(input_file, None, "failed", time.time() - started_at))
-            continue
+            result = _build_result(input_file, None, "failed", time.time() - started_at)
         if result:
             results.append(result)
+            telemetry.emit(
+                "video.finished",
+                result["status"],
+                elapsed_sec=result["elapsed_sec"],
+                duration_sec=result.get("duration_sec"),
+                speed_x=result.get("speed_x"),
+            )
     return results
-
-
-def _get_batch_counts(results: list[dict]) -> tuple[int, int, int]:
-    """Count success, skipped, and failed results for the batch summary."""
-    success_count = 0
-    skipped_count = 0
-    failed_count = 0
-    for result in results:
-        status = result.get("status")
-        if status == "success":
-            success_count += 1
-        elif status == "skipped":
-            skipped_count += 1
-        elif status in {"failed", "not_found"}:
-            failed_count += 1
-    return success_count, skipped_count, failed_count
-
-
-def _has_speed_metrics(result: dict) -> bool:
-    """Return whether a result can contribute to aggregate batch speed."""
-    return result.get("status") == "success" and (result.get("duration_sec") or 0) > 0 and (result.get("elapsed_sec") or 0) > 0
-
-
-def _get_speed_rows(results: list[dict]) -> list[dict]:
-    """Select results that can contribute to an aggregate batch speed."""
-    speed_rows = []
-    for result in results:
-        if _has_speed_metrics(result):
-            speed_rows.append(result)
-    return speed_rows
-
-
-def _format_batch_speed(batch_speed: float | None) -> str:
-    """Format the aggregate batch speed value for summary output."""
-    return f"{batch_speed:.2f}x" if batch_speed and batch_speed > 0 else "N/A"
-
-
-def _format_batch_result_row(result: dict) -> str:
-    """Format one result row for the batch summary output."""
-    input_name = result.get("input").name if result.get("input") else "unknown"
-    output_obj = result.get("output")
-    output_name = output_obj.name if output_obj else "-"
-    status_text = str(result.get("status", "unknown")).upper()
-    speed_text = _format_speed(result.get("speed_x"))
-    return f"     - {input_name} -> {status_text} (speed: {speed_text}, output: {output_name})"
 
 
 def _log_batch_video_rows(results: list[dict]):
@@ -913,18 +875,6 @@ def _log_batch_video_rows(results: list[dict]):
     log_info("   Videos  :")
     for result in results:
         log_info(_format_batch_result_row(result))
-
-
-def _calculate_batch_speed(speed_rows: list[dict]) -> float | None:
-    """Calculate aggregate throughput for successful results."""
-    total_src_sec = 0.0
-    total_elapsed_sec = 0.0
-    for result in speed_rows:
-        total_src_sec += float(result.get("duration_sec") or 0.0)
-        total_elapsed_sec += float(result.get("elapsed_sec") or 0.0)
-    if total_elapsed_sec <= 0:
-        return None
-    return total_src_sec / total_elapsed_sec
 
 
 def _log_batch_summary(input_files: list[Path], results: list[dict], batch_started_at: float):
@@ -962,26 +912,34 @@ def _get_or_prompt_input_files() -> list[Path]:
         return input_files
 
     log_info("!! No valid video files found. Exiting.")
-    _prompt_before_exit_if_interactive()
     return []
 
 
 def main():
     """Run preflight checks, gather inputs, and process queued files."""
+    with telemetry.session(get_app_version()) as outcome:
+        _main(outcome)
+    _prompt_before_exit_if_interactive()
+
+
+def _main(outcome):
+    """Process the queue and summarize the run for both local logs and analytics."""
     batch_started_at = time.time()
 
     _run_preflight()
     input_files = _get_or_prompt_input_files()
     if not input_files:
+        outcome["status"] = "empty"
         return
 
     log_info(f"Queue Size: {len(input_files)} videos")
 
     results = _process_batch(input_files)
+    success, skipped, failed = _get_batch_counts(results)
+    outcome.update(status="failed" if failed else "success", total=len(input_files), success=success, skipped=skipped, failed=failed)
 
     log_info("\nAll tasks finished.")
     _log_batch_summary(input_files, results, batch_started_at)
-    _prompt_before_exit_if_interactive()
 
 
 __all__ = [

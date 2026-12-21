@@ -1,5 +1,9 @@
 # Setup Guide
 
+Optional error reporting and processing analytics use the main dependency group.
+See [Better Stack setup](../docs/BETTER_STACK.md) for separate credentials and
+opt-ins. No telemetry credentials are bundled by installers.
+
 ## Prerequisites
 
 - Windows 10 or Windows 11.

@@ -11,6 +11,14 @@ Studio-Reference VHS Restoration Pipeline
 Automated deinterlacing and audio synchronization tool for modernizing VHS
 captures.
 
+## Error monitoring and analytics
+
+Optional [Better Stack monitoring](docs/BETTER_STACK.md) reports scrubbed failures
+and structured processing outcomes, timings, and encoding speed. Errors and
+analytics have independent environment opt-ins; both are off by default. Local
+debug logs and media remain on your computer. Credentials are never bundled in
+release packages.
+
 ## 🛠️ Restoration Pipeline
 
 ```mermaid

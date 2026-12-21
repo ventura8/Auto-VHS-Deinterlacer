@@ -74,4 +74,4 @@ def test_install_sh_execution_and_artifacts(tmp_path):
     site_packages = Path(subprocess.check_output([str(python_bin), "-c", "import site; print(site.getsitepackages()[0])"]).decode().strip())
     vspipe_name = "vspipe.exe" if os.name == "nt" else "vspipe"
     _assert_executable(site_packages / "vapoursynth" / vspipe_name)
-    subprocess.run([str(python_bin), "-c", "import havsfunc, mvsfunc"], check=True, timeout=30)
+    subprocess.run([str(python_bin), "-c", "import havsfunc, mvsfunc, yaml, sentry_sdk, logtail"], check=True, timeout=30)

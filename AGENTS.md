@@ -12,7 +12,7 @@ models for audio separation, hardware-adaptive threading, and
 audio-video synchronization.
 
 - **Version single source of truth**: Pinned in `pyproject.toml`
-  (`[project].version`, currently `1.1.10`).
+  (`[project].version`, currently `1.2.0`).
 - **Runtime Environment**: Windows-first on Python 3.12 (CPython
   64-bit) with virtualenv located at `.VENV`.
 
@@ -23,6 +23,7 @@ audio-video synchronization.
     logging, environment helpers, and `patch_havsfunc`
     (documented setup-time patch exception).
   - `modules.runtime`: Pipeline execution, input discovery
+    and pure result summaries (`results`),
     (`inputs`), encoder argument selection (`encoders`), the per-video
     temp workspace and resume state (`workspace`), process orchestration
     (`vspipe`, `ffmpeg`), and fallback native frame streaming
@@ -39,6 +40,11 @@ audio-video synchronization.
   scripts under `.github/scripts/` are validated via strict linters and metrics.
 - **Mocking Boundaries**: Mock only external boundaries (FFmpeg,
   external VSPipe binary, hardware probing). Never mock owned code.
+- **Telemetry**: Keep Better Stack Errors separate from routine Logs analytics.
+  Both destinations require independent opt-ins. Never forward raw local logs,
+  media paths, command arguments, exception text, locals, or credentials.
+  Validate serialized SDK payloads and both live destinations before release;
+  see [Better Stack](docs/BETTER_STACK.md).
 - **Prefer Installed Dependencies Over Source Builds**: When a native
   dependency (VapourSynth plugins such as `ffms2`, FFmpeg, build tools) is
   already available from the OS package manager, Homebrew, a wheel, or a

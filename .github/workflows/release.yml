@@ -139,7 +139,8 @@ jobs:
         if: matrix.platform == 'Linux'
         shell: bash
         run: |
-          deb_file=$(ls release-assets/*.deb | head -n 1)
+          deb_files=(release-assets/*.deb)
+          deb_file="${deb_files[0]}"
           # Refresh runner package indexes before resolving DEB dependencies.
           # GitHub-hosted runner images can contain stale mirror metadata.
           sudo apt-get update
@@ -151,7 +152,8 @@ jobs:
         if: matrix.macos
         shell: bash
         run: |
-          pkg_file=$(ls release-assets/*.pkg | head -n 1)
+          pkg_files=(release-assets/*.pkg)
+          pkg_file="${pkg_files[0]}"
           sudo installer -pkg "$pkg_file" -target /
           test -d /Applications/Auto-VHS-Deinterlacer.app
           test -x /Applications/Auto-VHS-Deinterlacer.app/Contents/MacOS/Auto-VHS-Deinterlacer
@@ -180,7 +182,9 @@ jobs:
           Write-Host "Installed to: $installPath"
           Set-Location $installPath
           .\install.ps1 -NoPause
-          .\.venv\Scripts\python.exe -m pip install pytest pytest-cov pyyaml defusedxml
+          .\.venv\Scripts\python.exe -c "import yaml, sentry_sdk, logtail"
+          if ($LASTEXITCODE -ne 0) { throw "Installed runtime dependencies are incomplete" }
+          .\.venv\Scripts\python.exe -m pip install pytest pytest-cov defusedxml
           $env:AUTO_VHS_SKIP_HW_DETECT = "1"
           .\.venv\Scripts\python.exe -m pytest -v --no-cov "${env:GITHUB_WORKSPACE}\tests\e2e\test_e2e_installed_scenarios.py"
 
@@ -199,7 +203,8 @@ jobs:
           fi
           sudo chown -R "$(id -u):$(id -g)" .
           ./install.sh
-          .venv/bin/python -m pip install pytest pytest-cov pyyaml defusedxml
+          .venv/bin/python -c "import yaml, sentry_sdk, logtail"
+          .venv/bin/python -m pip install pytest pytest-cov defusedxml
           .venv/bin/python -m pytest -v --no-cov "$GITHUB_WORKSPACE/tests/e2e/test_e2e_installed_scenarios.py"
 
   github-release:
