@@ -5,8 +5,10 @@
 - `auto_deinterlancer.py`: entrypoint and compatibility wrapper.
 - `modules/core/config.py`: configuration loading and hardware detection.
 - `modules/core/utils.py`: logging, environment setup, command helpers, and utility functions.
+- `modules/core/telemetry.py`: optional Better Stack Errors and structured Logs, allowlisted payloads, duplicate limits, and bounded flushing.
 - `modules/core/patch_havsfunc.py`: setup-time compatibility patching for bundled `havsfunc` (documented exception to the core boundary rule).
 - `modules/runtime/pipeline.py`: main deinterlace and encode orchestration.
+- `modules/runtime/results.py`: pure batch outcome counts, throughput aggregation, and local result formatting shared with run analytics.
 - `modules/runtime/inputs.py`: input discovery from CLI arguments, folder scans, and the interactive prompt.
 - `modules/runtime/encoders.py`: FFmpeg video-encoder argument selection, including the runtime AV1 CPU encoder probe.
 - `modules/runtime/workspace.py`: per-video temp workspace (`<file name>.autovhs-tmp/`), foreign-entry sweep, segment plan, resume state, and cleanup.
@@ -18,6 +20,7 @@
 ## Runtime Flow
 
 1. Entry point loads configuration and environment helpers.
+1. The pipeline owns a telemetry session around preflight and processing; handled encoding, mux, batch, and output-finalization failures are explicitly captured.
 1. Hardware settings are detected from RAM, CPU, and GPU data.
 1. A VapourSynth script is generated for the current source file.
 1. `vspipe` or the native fallback streams frames into FFmpeg, one resumable segment at a time, inside the per-video workspace.

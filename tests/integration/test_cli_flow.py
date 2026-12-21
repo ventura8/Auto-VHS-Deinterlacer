@@ -111,13 +111,12 @@ def test_cleanup_on_exit_logic(ad):
 
     with patch("modules.core.utils.ACTIVE_PROCS", [p_graceful, p_stuck, p_error]):
         with patch("time.sleep"):
-            with patch("sys.exit") as mock_exit:
-                # With signum
+            with pytest.raises(SystemExit) as captured:
                 ad.cleanup_on_exit(signum=signal.SIGTERM)
-                assert p_stuck.terminate.called
-                assert p_stuck.kill.called
-                assert p_error.terminate.called
-                assert mock_exit.called
+            assert captured.value.code == 1
+            assert p_stuck.terminate.called
+            assert p_stuck.kill.called
+            assert p_error.terminate.called
 
             # Without signum (atexit path)
             ad.cleanup_on_exit()
