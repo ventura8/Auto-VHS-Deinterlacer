@@ -25,6 +25,12 @@ if sys.platform != "win32":
 
 
 @pytest.fixture(autouse=True)
+def _disable_telemetry(monkeypatch):
+    """Ordinary tests and their subprocesses never send production telemetry."""
+    monkeypatch.setenv("AUTO_VHS_TELEMETRY_ENABLED", "false")
+
+
+@pytest.fixture(autouse=True)
 def setup_path():
     """Ensure project root is in sys.path globally for all tests."""
     if PROJECT_ROOT not in sys.path:

@@ -1,8 +1,8 @@
 ## 📊 Code Coverage Report
 
-**Total Coverage:** 95.86%
-**Branch Coverage:** 88.05%
-**Generated:** 2026-12-21 22:14:04
+**Total Coverage:** 95.94%
+**Branch Coverage:** 88.29%
+**Generated:** 2026-12-21 23:36:12
 
 | File | Coverage | Branches |
 | :--- | :---: | :---: |
@@ -12,6 +12,7 @@
 | modules/core/config.py | 93.1% | 78.6% |
 | modules/core/patch_havsfunc.py | 97.0% | 89.0% |
 | modules/core/telemetry.py | 100.0% | 100.0% |
+| modules/core/telemetry_transport.py | 100.0% | 100.0% |
 | modules/core/utils.py | 91.8% | 83.1% |
 | modules/runtime/__init__.py | 100.0% | 100.0% |
 | modules/runtime/encoders.py | 100.0% | 100.0% |

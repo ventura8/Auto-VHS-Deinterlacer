@@ -1,6 +1,6 @@
-"""Optional Better Stack errors and numeric analytics, with no media identifiers.
+"""Default-on Better Stack errors and numeric analytics, with no media identifiers.
 
-Credentials are deployment environment variables, never bundled in releases.
+Only the submission-only public DSN is bundled; private tokens stay external.
 Only explicit events leave the process; ordinary local logs remain local.
 """
 
@@ -16,9 +16,12 @@ import uuid
 from contextlib import contextmanager
 
 import sentry_sdk
-from logtail import LogtailHandler
-from logtail.flusher import FlushWorker
 from logtail.helpers import LogtailContext
+
+from modules.core.telemetry_transport import BoundedLogtailHandler, PublicLogHandler
+
+# Submission-only DSN, safe for client distribution; never a management token.
+DEFAULT_DSN = "https://JFo26GMVciUc7fDHEcWvbay6@s3006552.eu-central-1a.betterstackdata.com/3006552"
 
 _STATE = {"client": None, "handler": None, "context": {}, "reported": set()}
 _EVENTS = {"run.started", "run.finished", "video.finished", "pipeline.failed", "telemetry.smoke"}
@@ -29,25 +32,6 @@ _STATUSES = {"success", "failed", "skipped", "not_found", "cancelled", "empty"}
 
 class CancelledExit(SystemExit):
     """Signal-driven termination, distinct from a startup or runtime failure."""
-
-
-class BoundedLogtailHandler(LogtailHandler):
-    """Keep SDK retries from extending CLI shutdown beyond the flush deadline."""
-
-    def ensure_flush_thread_alive(self):
-        """Start the SDK worker as a daemon before it can begin retrying."""
-        if self.flush_thread and self.flush_thread.is_alive():
-            return
-        self.flush_thread = FlushWorker(self.uploader, self.pipe, self.buffer_capacity, self.flush_interval, self.check_interval)
-        self.flush_thread.daemon = True
-        self.flush_thread.start()
-
-    def close(self):
-        """Stop future batches and prevent logging shutdown from flushing twice."""
-        if self.flush_thread is not None:
-            self.flush_thread.should_run = False
-            self.flush_thread = None
-        super().close()
 
 
 def scrub_error(event, _hint):
@@ -86,7 +70,7 @@ def _safe_exception(exception, handled):
 
 
 def _enabled(name):
-    return os.environ.get(name, "false").strip().lower() in {"1", "true", "yes", "on"}
+    return os.environ.get(name, "true").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _endpoint_valid(endpoint):
@@ -94,37 +78,50 @@ def _endpoint_valid(endpoint):
 
 
 def start(version):
-    """Start independently opted-in destinations; invalid configuration stays local."""
+    """Start default-on destinations; explicit opt-outs always take precedence."""
     close()
     _STATE["context"] = {"service": "auto-vhs-deinterlacer", "release": version, "os": platform.system(), "run_id": uuid.uuid4().hex}
     _STATE["reported"].clear()
+    if not _enabled("AUTO_VHS_TELEMETRY_ENABLED"):
+        return
     if _enabled("AUTO_VHS_ERRORS_ENABLED"):
-        dsn = os.environ.get("AUTO_VHS_BETTER_STACK_DSN", "")
-        try:
-            if not re.fullmatch(r"https://[a-zA-Z0-9]+@s\d+\.[a-z0-9-]+\.betterstackdata\.com/\d+", dsn):
-                raise ValueError("Invalid Better Stack DSN")
-            _STATE["client"] = sentry_sdk.Client(
-                dsn=dsn,
-                release=f"auto-vhs-deinterlacer@{version}",
-                environment="production",
-                server_name="auto-vhs-deinterlacer",
-                default_integrations=False,
-                data_collection={"user_info": False, "http_bodies": [], "stack_frame_variables": False},
-                before_send=scrub_error,
-                traces_sample_rate=0.0,
-                transport_queue_size=100,
-                shutdown_timeout=2,
-            )
-        except (ValueError, OSError):
-            logging.getLogger("AutoVHS").warning("Better Stack Errors disabled: check telemetry configuration.")
+        _start_errors(version)
     if _enabled("AUTO_VHS_ANALYTICS_ENABLED"):
         _start_logs()
+
+
+def _start_errors(version):
+    """Configure only explicitly scrubbed Python exception delivery."""
+    dsn = os.environ.get("AUTO_VHS_BETTER_STACK_DSN", DEFAULT_DSN)
+    try:
+        if not re.fullmatch(r"https://[a-zA-Z0-9]+@s\d+\.[a-z0-9-]+\.betterstackdata\.com/\d+", dsn):
+            raise ValueError("Invalid Better Stack DSN")
+        _STATE["client"] = sentry_sdk.Client(
+            dsn=dsn,
+            release=f"auto-vhs-deinterlacer@{version}",
+            environment="production",
+            server_name="auto-vhs-deinterlacer",
+            default_integrations=False,
+            data_collection={"user_info": False, "http_bodies": [], "stack_frame_variables": False},
+            before_send=scrub_error,
+            traces_sample_rate=0.0,
+            transport_queue_size=100,
+            shutdown_timeout=2,
+        )
+    except (ValueError, OSError):
+        logging.getLogger("AutoVHS").warning("Better Stack Errors disabled: check telemetry configuration.")
 
 
 def _start_logs():
     token = os.environ.get("AUTO_VHS_BETTER_STACK_SOURCE_TOKEN", "").strip()
     endpoint = os.environ.get("AUTO_VHS_BETTER_STACK_HOST", "")
-    if not token or not _endpoint_valid(endpoint):
+    if not token:
+        try:
+            _STATE["handler"] = PublicLogHandler(os.environ.get("AUTO_VHS_BETTER_STACK_DSN", DEFAULT_DSN))
+        except (ValueError, OSError):
+            logging.getLogger("AutoVHS").warning("Better Stack analytics disabled: check telemetry configuration.")
+        return
+    if not _endpoint_valid(endpoint):
         logging.getLogger("AutoVHS").warning("Better Stack analytics disabled: check telemetry configuration.")
         return
     _STATE["handler"] = BoundedLogtailHandler(

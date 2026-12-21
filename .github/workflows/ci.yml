@@ -53,12 +53,12 @@ jobs:
           ./.github/scripts/run_powershell_lint.ps1 -RepoRoot $PWD
       - name: Run Taplo TOML Lint
         run: |
-          files=$(git ls-files '*.toml')
-          if [ -z "$files" ]; then
+          mapfile -d '' files < <(git ls-files -z '*.toml')
+          if [ "${#files[@]}" -eq 0 ]; then
             echo "No TOML files found to lint"
             exit 1
           fi
-          poetry run taplo lint $files
+          poetry run taplo lint "${files[@]}"
       - name: Run Bandit Security Scan
         run: |
           poetry run bandit -ll -r auto_deinterlancer.py modules .github/scripts
@@ -89,8 +89,8 @@ jobs:
           set +e
           poetry run python .github/scripts/enforce_radon_grade.py --summary-out assets/radon_summary.md
           status=$?
-          cat assets/radon_summary.md >> $GITHUB_STEP_SUMMARY
-          exit $status
+          cat assets/radon_summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Run Radon Maintainability
         id: radon_maintainability
@@ -100,8 +100,8 @@ jobs:
           set +e
           poetry run python .github/scripts/enforce_radon_grade.py --metric mi --summary-out assets/radon_mi_summary.md
           status=$?
-          cat assets/radon_mi_summary.md >> $GITHUB_STEP_SUMMARY
-          exit $status
+          cat assets/radon_mi_summary.md >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Run Radon Raw Metrics
         id: radon_raw
@@ -118,8 +118,8 @@ jobs:
             echo "\`\`\`text"
             cat assets/radon_raw.txt
             echo "\`\`\`"
-          } >> $GITHUB_STEP_SUMMARY
-          exit $status
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Run Radon Halstead Metrics
         id: radon_halstead
@@ -136,8 +136,8 @@ jobs:
             echo "\`\`\`text"
             cat assets/radon_hal.txt
             echo "\`\`\`"
-          } >> $GITHUB_STEP_SUMMARY
-          exit $status
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
 
       - name: Check Radon Status
         if: always()
@@ -192,7 +192,7 @@ jobs:
       - name: Generate Coverage Summary
         run: |
           poetry run python .github/scripts/generate_coverage_summary.py assets/coverage.xml > assets/coverage_summary.md
-          cat assets/coverage_summary.md >> $GITHUB_STEP_SUMMARY
+          cat assets/coverage_summary.md >> "$GITHUB_STEP_SUMMARY"
 
       # Pull requests from forks never receive secrets, and the scan cannot run
       # before SONAR_TOKEN is configured; warn and skip instead of failing.
@@ -238,8 +238,16 @@ jobs:
           docker run --rm auto-vhs-ubuntu-e2e:latest
 
   macos_e2e:
-    name: "🍏 macOS Real-Dependency E2E"
-    runs-on: macos-26
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-26
+            name: "🍏 macOS Real-Dependency E2E"
+          - runner: macos-26-intel
+            name: "🍏 macOS Intel Real-Dependency E2E"
     timeout-minutes: 60
     needs: quality_pipeline
     permissions:
@@ -255,10 +263,8 @@ jobs:
           python-version: "3.12"
 
       - name: Install System Media Tools via Homebrew
-        run: |
-          # Hosted runners can retain an obsolete untrusted AWS tap.
-          brew untap aws/tap >/dev/null 2>&1 || true
-          brew install ffmpeg vapoursynth ffms2
+        timeout-minutes: 15
+        run: bash tools/ci/install_macos_media.sh
 
       - name: Run Installer
         env:

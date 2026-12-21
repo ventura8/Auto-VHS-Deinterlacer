@@ -13,11 +13,12 @@ captures.
 
 ## Error monitoring and analytics
 
-Optional [Better Stack monitoring](https://github.com/ventura8/Auto-VHS-Deinterlacer/blob/main/docs/BETTER_STACK.md) reports scrubbed failures
-and structured processing outcomes, timings, and encoding speed. Errors and
-analytics have independent environment opt-ins; both are off by default. Local
-debug logs and media remain on your computer. Credentials are never bundled in
-release packages.
+[Better Stack monitoring](https://github.com/ventura8/Auto-VHS-Deinterlacer/blob/main/docs/BETTER_STACK.md) is **enabled by default** for scrubbed errors and numeric processing analytics.
+Set `AUTO_VHS_TELEMETRY_ENABLED=false` to opt out of both, or set
+`AUTO_VHS_ERRORS_ENABLED=false` / `AUTO_VHS_ANALYTICS_ENABLED=false` independently.
+Media, filenames, exception messages and local debug logs stay on your computer.
+Only a submission-only public DSN is bundled; private Logs tokens and management
+credentials are never distributed.
 
 ## 🛠️ Restoration Pipeline
 

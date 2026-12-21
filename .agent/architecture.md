@@ -5,7 +5,8 @@
 - `auto_deinterlancer.py`: entrypoint and compatibility wrapper.
 - `modules/core/config.py`: configuration loading and hardware detection.
 - `modules/core/utils.py`: logging, environment setup, command helpers, and utility functions.
-- `modules/core/telemetry.py`: optional Better Stack Errors and structured Logs, allowlisted payloads, duplicate limits, and bounded flushing.
+- `modules/core/telemetry.py`: default-on Better Stack Errors and structured Logs, allowlisted payloads, duplicate limits, and bounded flushing.
+- `modules/core/telemetry_transport.py`: bounded public-DSN structured Logs and optional private HTTP Logs transports.
 - `modules/core/patch_havsfunc.py`: setup-time compatibility patching for bundled `havsfunc` (documented exception to the core boundary rule).
 - `modules/runtime/pipeline.py`: main deinterlace and encode orchestration.
 - `modules/runtime/results.py`: pure batch outcome counts, throughput aggregation, and local result formatting shared with run analytics.
