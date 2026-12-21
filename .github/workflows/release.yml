@@ -10,8 +10,28 @@ permissions:
   contents: read
 
 jobs:
+  verify-source-ci:
+    name: "Verify native CI for tagged commit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Require successful main-branch source verification
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          successful_runs=$(gh api \
+            "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?head_sha=${GITHUB_SHA}&event=push&branch=main&status=success" \
+            --jq '.workflow_runs | length')
+          if [[ "$successful_runs" -eq 0 ]]; then
+            echo "::error::The exact tagged commit must pass Studio Quality CI on main before release."
+            exit 1
+          fi
+
   package-release-artifacts:
     name: "📦 Package ${{ matrix.platform }} release artifact"
+    needs: verify-source-ci
     runs-on: ${{ matrix.runner }}
     permissions:
       contents: read

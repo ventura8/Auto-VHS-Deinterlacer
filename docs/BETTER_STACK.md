@@ -12,7 +12,7 @@ No environment setup is required for the default deployment. To disable both
 signals before launching:
 
 ```powershell
-$env:AUTO_VHS_TELEMETRY_ENABLED = "false"
+Set-Item -Path Env:AUTO_VHS_TELEMETRY_ENABLED -Value "false"
 ```
 
 For a persistent Windows opt-out across future launches:
@@ -76,7 +76,10 @@ The two destination waits are sequential. Both transport workers are daemons;
 the optional HTTP Logs adapter starts its SDK worker
 as a daemon and stops new batches on close, so pending retry sleeps cannot hold
 Python open after the flush deadline. Unsent events may be discarded. SDK retries
-are not a durable queue or a billing cap. Interrupted processes can lose buffered
+are not a durable queue or a billing cap. The public DSN authenticates submission
+permission, not an installed CLI or a unique person. Treat these events as
+operational diagnostics, not verified usage, billing or audit evidence; other
+submitters can send records independently of the client-side allowlists. Interrupted processes can lose buffered
 events. No uploader is attached to the ordinary application logger.
 
 The session captures unexpected main-thread Python failures during runtime and
