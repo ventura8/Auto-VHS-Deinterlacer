@@ -319,9 +319,8 @@ def test_cleanup_on_exit_signal_terminates_and_kills_process():
     try:
         utils.ACTIVE_PROCS[:] = [proc]
         with patch("modules.core.utils.time.sleep"):
-            with patch("modules.core.utils.sys.exit", side_effect=SystemExit(1)):
-                with pytest.raises(SystemExit):
-                    utils.cleanup_on_exit(signal.SIGTERM)
+            with pytest.raises(SystemExit):
+                utils.cleanup_on_exit(signal.SIGTERM)
         assert proc.terminate.called
         assert proc.kill.called
     finally:

@@ -1,8 +1,8 @@
 ## 📊 Code Coverage Report
 
-**Total Coverage:** 95.82%
-**Branch Coverage:** 87.91%
-**Generated:** 2026-12-21 21:49:09
+**Total Coverage:** 95.86%
+**Branch Coverage:** 88.05%
+**Generated:** 2026-12-21 22:14:04
 
 | File | Coverage | Branches |
 | :--- | :---: | :---: |

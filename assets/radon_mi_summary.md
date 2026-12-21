@@ -13,8 +13,8 @@ Status: pass, all analyzed files are grade A.
 | modules/core/__init__.py | A | 100.00 |
 | modules/core/config.py | A | 31.70 |
 | modules/core/patch_havsfunc.py | A | 21.67 |
-| modules/core/telemetry.py | A | 40.48 |
-| modules/core/utils.py | A | 19.49 |
+| modules/core/telemetry.py | A | 36.81 |
+| modules/core/utils.py | A | 19.43 |
 | modules/runtime/__init__.py | A | 100.00 |
 | modules/runtime/encoders.py | A | 84.31 |
 | modules/runtime/inputs.py | A | 53.12 |
@@ -32,7 +32,7 @@ Status: pass, all analyzed files are grade A.
 | tests/e2e/test_release_workflow.py | A | 55.42 |
 | tests/integration/conftest.py | A | 100.00 |
 | tests/integration/test_auto_deinterlancer.py | A | 26.99 |
-| tests/integration/test_cli_flow.py | A | 56.15 |
+| tests/integration/test_cli_flow.py | A | 55.14 |
 | tests/integration/test_pipeline_branching.py | A | 33.25 |
 | tests/integration/test_pipeline_complex.py | A | 76.84 |
 | tests/integration/test_pipeline_execution.py | A | 59.10 |
@@ -57,8 +57,8 @@ Status: pass, all analyzed files are grade A.
 | tests/unit/test_progress_reporting.py | A | 86.35 |
 | tests/unit/test_qtgmc_fallback.py | A | 61.32 |
 | tests/unit/test_results.py | A | 48.21 |
-| tests/unit/test_runtime_helpers.py | A | 21.20 |
-| tests/unit/test_telemetry.py | A | 26.64 |
+| tests/unit/test_runtime_helpers.py | A | 21.23 |
+| tests/unit/test_telemetry.py | A | 21.74 |
 | tests/unit/test_version_reporting.py | A | 54.09 |
 | tests/unit/test_vpy_import_isolation.py | A | 40.11 |
 | tests/unit/test_vspipe_environment.py | A | 55.51 |

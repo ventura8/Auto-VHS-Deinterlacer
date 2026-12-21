@@ -13,7 +13,7 @@ captures.
 
 ## Error monitoring and analytics
 
-Optional [Better Stack monitoring](docs/BETTER_STACK.md) reports scrubbed failures
+Optional [Better Stack monitoring](https://github.com/ventura8/Auto-VHS-Deinterlacer/blob/main/docs/BETTER_STACK.md) reports scrubbed failures
 and structured processing outcomes, timings, and encoding speed. Errors and
 analytics have independent environment opt-ins; both are off by default. Local
 debug logs and media remain on your computer. Credentials are never bundled in

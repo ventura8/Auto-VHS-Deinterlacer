@@ -1,16 +1,19 @@
 """Exercise real telemetry serialization with only HTTP delivery replaced."""
 
 import json
+import signal
+import subprocess
 import sys
 import threading
 import time
+from pathlib import Path
 
 import msgpack
 import pytest
 import requests
 from sentry_sdk.transport import HttpTransport
 
-from modules.core import telemetry
+from modules.core import telemetry, utils
 from modules.runtime import pipeline
 
 
@@ -101,15 +104,17 @@ def test_invalid_config_disables_only_one_destination(delivery, monkeypatch, des
 
 def test_unexpected_error_is_reported_and_reraised(delivery):
     """Programming failures preserve their semantics and flush before exit."""
-    with pytest.raises(TypeError):
+    error = TypeError("private user input")
+    with pytest.raises(TypeError) as captured:
         with telemetry.session("test"):
-            raise TypeError("private user input")
+            raise error
+    assert captured.value is error
     errors, logs = delivery
     assert errors[0]["exception"]["values"][0]["type"] == "TypeError"
     assert logs[-1]["status"] == "failed"
 
 
-@pytest.mark.parametrize("error", [KeyboardInterrupt(), SystemExit(0)])
+@pytest.mark.parametrize("error", [KeyboardInterrupt(), telemetry.CancelledExit(1)])
 def test_cancellation_is_not_an_error(delivery, error):
     """User interruption is analytics only."""
     with pytest.raises(type(error)):
@@ -213,3 +218,66 @@ def test_network_outage_is_bounded(monkeypatch):
     finally:
         release.set()
         handler.flush()
+        handler.close()
+
+
+@pytest.mark.parametrize("code,status", [(None, "success"), (0, "success"), (1, "failed"), ("failure", "failed")])
+def test_system_exit_outcome(delivery, code, status):
+    """Normal exits and failed preflights are not classified as cancellation."""
+    error = SystemExit(code)
+    with pytest.raises(SystemExit) as captured:
+        with telemetry.session("test"):
+            raise error
+    assert captured.value is error
+    assert not delivery[0]
+    assert delivery[1][-1]["status"] == status
+
+
+def test_preflight_failure_reports_startup(delivery, monkeypatch):
+    """Missing external binaries report a failed run and a startup error."""
+    monkeypatch.setattr("shutil.which", lambda _tool: None)
+    with pytest.raises(SystemExit) as captured:
+        with telemetry.session("test"):
+            utils.check_requirements()
+    assert captured.value.code == 1
+    assert delivery[0][0]["tags"]["stage"] == "startup"
+    assert delivery[1][-1]["status"] == "failed"
+
+
+def test_signal_cleanup_is_cancellation(delivery):
+    """The actual signal handler preserves exit code while marking cancellation."""
+    with pytest.raises(telemetry.CancelledExit) as captured:
+        with telemetry.session("test"):
+            utils.cleanup_on_exit(signal.SIGTERM)
+    assert captured.value.code == 1
+    assert not delivery[0]
+    assert delivery[1][-1]["status"] == "cancelled"
+
+
+@pytest.mark.usefixtures("delivery")
+def test_offline_process_exits_before_retry_schedule(monkeypatch):
+    """Verify process termination, including logging shutdown and worker threads."""
+    monkeypatch.setenv("AUTO_VHS_ERRORS_ENABLED", "false")
+    script = """
+import requests
+from modules.core import telemetry
+
+def offline(*args, **kwargs):
+    print("offline upload attempted", flush=True)
+    raise requests.ConnectionError("offline test boundary")
+
+requests.Session.post = offline
+with telemetry.session("offline-test"):
+    telemetry.emit("telemetry.smoke")
+print("session closed", flush=True)
+"""
+    result = subprocess.run(
+        [sys.executable, "-c", script],
+        cwd=Path(telemetry.__file__).resolve().parents[2],
+        capture_output=True,
+        text=True,
+        timeout=7,
+        check=True,
+    )
+    assert "offline upload attempted" in result.stdout
+    assert "session closed" in result.stdout

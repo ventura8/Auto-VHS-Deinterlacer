@@ -17,6 +17,7 @@ from contextlib import contextmanager
 
 import sentry_sdk
 from logtail import LogtailHandler
+from logtail.flusher import FlushWorker
 from logtail.helpers import LogtailContext
 
 _STATE = {"client": None, "handler": None, "context": {}, "reported": set()}
@@ -24,6 +25,29 @@ _EVENTS = {"run.started", "run.finished", "video.finished", "pipeline.failed", "
 _STAGES = {"startup", "batch", "encode", "mux", "finalize", "runtime", "smoke"}
 _METRICS = {"elapsed_sec", "duration_sec", "speed_x", "exit_code", "total", "success", "failed", "skipped"}
 _STATUSES = {"success", "failed", "skipped", "not_found", "cancelled", "empty"}
+
+
+class CancelledExit(SystemExit):
+    """Signal-driven termination, distinct from a startup or runtime failure."""
+
+
+class BoundedLogtailHandler(LogtailHandler):
+    """Keep SDK retries from extending CLI shutdown beyond the flush deadline."""
+
+    def ensure_flush_thread_alive(self):
+        """Start the SDK worker as a daemon before it can begin retrying."""
+        if self.flush_thread and self.flush_thread.is_alive():
+            return
+        self.flush_thread = FlushWorker(self.uploader, self.pipe, self.buffer_capacity, self.flush_interval, self.check_interval)
+        self.flush_thread.daemon = True
+        self.flush_thread.start()
+
+    def close(self):
+        """Stop future batches and prevent logging shutdown from flushing twice."""
+        if self.flush_thread is not None:
+            self.flush_thread.should_run = False
+            self.flush_thread = None
+        super().close()
 
 
 def scrub_error(event, _hint):
@@ -103,7 +127,7 @@ def _start_logs():
     if not token or not _endpoint_valid(endpoint):
         logging.getLogger("AutoVHS").warning("Better Stack analytics disabled: check telemetry configuration.")
         return
-    _STATE["handler"] = LogtailHandler(
+    _STATE["handler"] = BoundedLogtailHandler(
         source_token=token,
         host=endpoint,
         context=LogtailContext(),
@@ -189,8 +213,17 @@ def session(version):
         if error is not None:
             capture_exception(error, "runtime")
         status = outcome.pop("status")
-        if error is not None:
-            status = "cancelled" if isinstance(error, (KeyboardInterrupt, SystemExit)) else "failed"
+        status = _terminal_status(error, status)
         outcome.update(status=status, elapsed_sec=time.monotonic() - started)
         emit("run.finished", **outcome)
         close()
+
+
+def _terminal_status(error, status):
+    if error is None:
+        return status
+    if isinstance(error, (KeyboardInterrupt, CancelledExit)):
+        return "cancelled"
+    if isinstance(error, SystemExit) and error.code in (None, 0):
+        return "success"
+    return "failed"

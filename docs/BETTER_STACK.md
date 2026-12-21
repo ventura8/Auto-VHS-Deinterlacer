@@ -55,15 +55,19 @@ commands, stderr, credentials, exception messages, user identity, request data,
 source snippets, locals, or persistent device identifier are uploaded. Safe
 stack locations and OS reason codes support diagnosis; detailed messages remain
 in the local debug log. Cancellation is not an error report. A run can finish
-normally with failed videos; its analytics status is then `failed`.
+normally with failed videos; its analytics status is then `failed`. Missing
+required tools are startup failures; signal termination and keyboard interrupts
+are cancellations. A normal `SystemExit(0)` remains successful.
 
 Errors are limited to one report per stage and exception class per run, with a
 maximum of 100 distinct combinations. Analytics preserve every summary until
 the 100-record queue fills, then drop new events rather than blocking video
 processing. SDK delivery is asynchronous. Logs use two-second connect/read
 timeouts and a two-second flush wait; Errors also have a two-second close wait.
-The two destination waits are sequential. Retries are the SDKs' bounded behavior,
-not a durable queue or a billing cap. Interrupted processes can lose buffered
+The two destination waits are sequential. The Logs adapter starts the SDK worker
+as a daemon and stops new batches on close, so pending retry sleeps cannot hold
+Python open after the flush deadline. Unsent events may be discarded. SDK retries
+are not a durable queue or a billing cap. Interrupted processes can lose buffered
 events. No uploader is attached to the ordinary application logger.
 
 The session captures unexpected main-thread Python failures during runtime and

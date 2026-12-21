@@ -18,6 +18,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import List
 
+from modules.core import telemetry
+
 # ==============================================================================
 #  LOGGING & PROCESS MANAGEMENT
 # ==============================================================================
@@ -247,7 +249,7 @@ def cleanup_on_exit(signum=None, _frame=None):
         _terminate_active_process(process)
 
     if signum:
-        sys.exit(1)
+        raise telemetry.CancelledExit(1)
 
 
 # Register cleanup for normal exits and various signals
@@ -338,6 +340,7 @@ def check_requirements():
     if missing:
         log_error(f"CRITICAL ERROR: The following tools are not in your SYSTEM PATH: {', '.join(missing)}")
         log_error("Please install VapourSynth and FFmpeg and add them to your PATH.")
+        telemetry.failure("startup", 1)
         sys.exit(1)
 
 
