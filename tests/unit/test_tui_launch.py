@@ -19,7 +19,7 @@ def _person(monkeypatch):
     """A person at a terminal of a usual size, no screen reader."""
     monkeypatch.setattr(gate.console_check, "person_present", lambda: True)
     monkeypatch.setattr(gate, "screen_reader_running", lambda: False)
-    monkeypatch.setattr(gate.shutil, "get_terminal_size", lambda _default: os.terminal_size((110, 34)))
+    monkeypatch.setattr(gate.shutil, "get_terminal_size", lambda *_args, **_options: os.terminal_size((110, 34)))
 
 
 @pytest.mark.parametrize(("argv", "environ"), [(["--no-tui"], {}), (["-h"], {}), ([], {"AUTO_VHS_TUI": "0"})])
@@ -41,7 +41,7 @@ def test_a_dumb_or_small_terminal(monkeypatch):
     """A dumb or small terminal."""
     assert gate.obstacle({}) is None
     assert "TERM=dumb" in gate.obstacle({"TERM": "dumb"})
-    monkeypatch.setattr(gate.shutil, "get_terminal_size", lambda _default: os.terminal_size((40, 10)))
+    monkeypatch.setattr(gate.shutil, "get_terminal_size", lambda *_args, **_options: os.terminal_size((40, 10)))
     assert "40x10" in gate.obstacle({})
     assert gate.obstacle({"AUTO_VHS_TUI": "1"}) is None
 

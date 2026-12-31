@@ -44,7 +44,8 @@ def expand_file_list(argv):
         return argv
     at = argv.index(FILES_FROM_FLAG)
     _flag, *after = argv[at:]
-    lines = sys.stdin.buffer.read().decode("utf-8").splitlines()
+    # Not splitlines(): a file name may hold other line separators, such as U+2028.
+    lines = [line.removesuffix("\r") for line in sys.stdin.buffer.read().decode("utf-8").split("\n")]
     return [*argv[:at], *filter(None, lines), *after]
 
 

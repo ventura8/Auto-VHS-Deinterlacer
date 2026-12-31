@@ -4,6 +4,7 @@ The child is `auto_deinterlancer.py` as anyone would start it, so a result from 
 makes. It watches this process (`interface_parent`) and stops when it is gone, as when the window is closed.
 """
 
+import contextlib
 import os
 import re
 import shutil
@@ -23,6 +24,7 @@ from modules.runtime import run_report
 
 APP = Path(__file__).resolve().parents[2] / "auto_deinterlancer.py"
 STOP_GRACE_S = 10.0
+ENDING_S = 5.0
 KEPT_LINES = 5000
 CHUNK = 65536
 _ANSI = re.compile(r"\x1b(?:\[[0-9;?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
@@ -130,6 +132,12 @@ class Run:
         """Ends the child and everything it started."""
         kill_process_tree(self.process.pid)
 
+    def _end_now(self):
+        """Ends the child and waits for it: Windows keeps the files of a program that is still ending."""
+        self.kill()
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            self.process.wait(timeout=ENDING_S)
+
     def close(self):
         """Makes sure the child is gone and removes the run's own folder."""
         if self.process is not None and self.process.poll() is None:
@@ -137,5 +145,5 @@ class Run:
             try:
                 self.process.wait(timeout=STOP_GRACE_S)
             except subprocess.TimeoutExpired:
-                self.kill()
+                self._end_now()
         shutil.rmtree(self.folder, ignore_errors=True)

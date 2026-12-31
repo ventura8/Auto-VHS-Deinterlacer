@@ -14,7 +14,7 @@ Status: pass, all analyzed files are grade A.
 | auto_deinterlancer_tui.py | A | 88.68 |
 | modules/__init__.py | A | 100.00 |
 | modules/core/__init__.py | A | 100.00 |
-| modules/core/cli_options.py | A | 65.75 |
+| modules/core/cli_options.py | A | 69.48 |
 | modules/core/config.py | A | 31.64 |
 | modules/core/config_edit.py | A | 46.02 |
 | modules/core/console_check.py | A | 72.45 |
@@ -48,7 +48,7 @@ Status: pass, all analyzed files are grade A.
 | modules/tui/launch.py | A | 53.54 |
 | modules/tui/log_card.py | A | 58.46 |
 | modules/tui/run_card.py | A | 37.38 |
-| modules/tui/runner.py | A | 46.17 |
+| modules/tui/runner.py | A | 45.12 |
 | modules/tui/running.py | A | 28.09 |
 | modules/tui/settings.py | A | 28.49 |
 | modules/tui/shell.py | A | 39.02 |
@@ -103,7 +103,7 @@ Status: pass, all analyzed files are grade A.
 | tests/unit/test_telemetry_public.py | A | 40.46 |
 | tests/unit/test_tui_app.py | A | 20.38 |
 | tests/unit/test_tui_launch.py | A | 26.38 |
-| tests/unit/test_tui_parts.py | A | 22.39 |
+| tests/unit/test_tui_parts.py | A | 22.16 |
 | tests/unit/test_tui_run_card.py | A | 38.55 |
 | tests/unit/test_tui_settings.py | A | 35.98 |
 | tests/unit/test_version_reporting.py | A | 54.09 |

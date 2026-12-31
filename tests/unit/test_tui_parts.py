@@ -225,7 +225,8 @@ def test_closing_ends_a_child_that_will_not_stop(child, monkeypatch):
     monkeypatch.setattr(run, "stop", lambda: None)
     monkeypatch.setattr(runner, "STOP_GRACE_S", 0.01)
     run.close()
-    assert run.process.wait(timeout=20) is not None
+    assert run.process.poll() is not None
+    assert not run.folder.exists()
 
 
 @pytest.mark.parametrize(("platform", "option"), [("win32", "creationflags"), ("linux", "start_new_session")])
