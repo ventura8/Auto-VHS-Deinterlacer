@@ -102,7 +102,9 @@ Invoke-Step "Run Bandit Security Scan" {
 }
 
 Invoke-Step "Run pip-audit Dependency Scan" {
-    Invoke-PoetryCommand @("run", "pip-audit")
+    # Pillow (through ml-heavy's torchvision) has no fixed release for this one, and
+    # the app never calls it. Remove the exemption once Pillow ships a fix.
+    Invoke-PoetryCommand @("run", "pip-audit", "--ignore-vuln", "CVE-2026-137940")
 }
 
 Invoke-Step "Run Black" {

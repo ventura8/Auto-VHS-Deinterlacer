@@ -42,7 +42,7 @@ If debugging a specific phase of the pipeline:
 $tomlFiles = git ls-files "*.toml"
 .\.VENV\Scripts\python.exe -m poetry run taplo lint $tomlFiles
 .\.VENV\Scripts\python.exe -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
-.\.VENV\Scripts\python.exe -m poetry run pip-audit
+.\.VENV\Scripts\python.exe -m poetry run pip-audit --ignore-vuln CVE-2026-137940
 .\.VENV\Scripts\python.exe -m poetry run ruff check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 .\.VENV\Scripts\python.exe -m poetry run flake8 auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 .\.VENV\Scripts\python.exe -m poetry run pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts

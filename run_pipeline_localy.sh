@@ -67,7 +67,9 @@ step "Run Bandit Security Scan"
 "$VENV_PY" -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 
 step "Run pip-audit Dependency Scan"
-"$VENV_PY" -m poetry run pip-audit
+# Pillow (through ml-heavy's torchvision) has no fixed release for this one, and
+# the app never calls it. Remove the exemption once Pillow ships a fix.
+"$VENV_PY" -m poetry run pip-audit --ignore-vuln CVE-2026-137940
 
 step "Run Black"
 "$VENV_PY" -m poetry run black --check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts

@@ -87,7 +87,7 @@ audio-video synchronization.
 
    ```powershell
    .\.VENV\Scripts\python.exe -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
-   .\.VENV\Scripts\python.exe -m poetry run pip-audit
+   .\.VENV\Scripts\python.exe -m poetry run pip-audit --ignore-vuln CVE-2026-137940
    ```
 
 1. **Code Formatting Checks**:

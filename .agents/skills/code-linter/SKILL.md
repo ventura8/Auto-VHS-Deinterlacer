@@ -42,7 +42,7 @@ Runs AST-based security vulnerability scanning and dependency CVE audits:
 .\.VENV\Scripts\python.exe -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 
 # pip-audit vulnerability check
-.\.VENV\Scripts\python.exe -m poetry run pip-audit
+.\.VENV\Scripts\python.exe -m poetry run pip-audit --ignore-vuln CVE-2026-137940
 ```
 
 ### 4. Python Auto-Formatting & Auto-Fixing (Pre-Lint)
