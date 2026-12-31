@@ -1,8 +1,8 @@
 ## 📊 Code Coverage Report
 
-**Total Coverage:** 97.56%
-**Branch Coverage:** 90.88%
-**Generated:** 2026-12-31 03:10:24
+**Total Coverage:** 97.55%
+**Branch Coverage:** 90.90%
+**Generated:** 2026-12-31 10:14:56
 
 | File | Coverage | Branches |
 | :--- | :---: | :---: |
@@ -35,7 +35,7 @@
 | modules/runtime/vspipe_native.py | 98.4% | 93.8% |
 | modules/runtime/workspace.py | 100.0% | 100.0% |
 | modules/tui/__init__.py | 100.0% | 100.0% |
-| modules/tui/app.py | 99.2% | 87.5% |
+| modules/tui/app.py | 98.4% | 88.2% |
 | modules/tui/browse.py | 100.0% | 100.0% |
 | modules/tui/dialogs.py | 98.0% | 100.0% |
 | modules/tui/drop_field.py | 100.0% | 100.0% |

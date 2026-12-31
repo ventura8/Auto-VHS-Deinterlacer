@@ -7,6 +7,8 @@ import sys
 from collections.abc import Iterable
 from pathlib import Path
 
+from working_tree import confine_to_working_tree
+
 DEFAULT_TARGETS = [
     "auto_deinterlancer.py",
     "auto_deinterlancer_tui.py",
@@ -281,31 +283,17 @@ def _write_summary(output_path: Path | None, content: str):
     output_path.write_text(content, encoding="utf-8")
 
 
-def _confine_to_working_tree(path_value: str, label: str) -> Path:
-    """Resolve a command-line path and refuse it when it leaves the working tree.
-
-    CI and both local pipelines run the gate from the repository root, so any
-    path that resolves elsewhere, through ``..``, an absolute path or a
-    symlink, is rejected rather than read or written.
-    """
-    root = Path.cwd().resolve()
-    resolved = (root / path_value).resolve()
-    if not resolved.is_relative_to(root):
-        raise ValueError(f"{label} must stay inside {root}: {path_value}")
-    return resolved
-
-
 def _resolve_summary_path(path_value: str | None) -> Path | None:
     """Resolve ``--summary-out``, which is only ever written under ``assets/``."""
     if not path_value:
         return None
-    return _confine_to_working_tree(path_value, "--summary-out")
+    return confine_to_working_tree(path_value, "--summary-out")
 
 
 def _confine_targets(targets: list[str]) -> list[str]:
     """Return the targets as working-tree-relative POSIX paths radon can analyse."""
     root = Path.cwd().resolve()
-    return [_confine_to_working_tree(target, "targets").relative_to(root).as_posix() for target in targets]
+    return [confine_to_working_tree(target, "targets").relative_to(root).as_posix() for target in targets]
 
 
 def _reject_option_like_targets(targets: list[str]):

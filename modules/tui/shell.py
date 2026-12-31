@@ -9,7 +9,7 @@ from modules.core import settings_rules
 
 from . import theme, wording
 from .drop_field import PathInput
-from .file_queue import FAILED, STOPPED, WAITING, Queue
+from .file_queue import FAILED, RUNNING, STOPPED, WAITING, Queue
 from .log_card import LogCard
 from .run_card import RunCard
 
@@ -28,6 +28,8 @@ FOLDER = {"Folder": lambda path, _entry: str(path.parent)}
 
 class Shell(App):
     """What is on the screen."""
+
+    run_child = None
 
     CSS_PATH = "app.tcss"
     TITLE = "Auto-VHS-Deinterlacer"
@@ -147,6 +149,14 @@ class Shell(App):
             **(FOLDER if wide else {}),
         }
 
+    def in_this_run(self, path):
+        """Whether the child still has to finish `path`: it got its files at the start and works through all of them."""
+        held = self.run_child.files if self.run_child is not None else ()
+        return path in held and self.queue.entries[path].state in (WAITING, RUNNING)
+
+    def _can_remove(self):
+        return any(not self.in_this_run(entry.path) for entry in self.queue.having(WAITING))
+
     def _refresh_buttons(self):
         waiting = len(self.queue.having(WAITING))
         running = self.phase == RUN
@@ -156,7 +166,7 @@ class Shell(App):
         shown = {
             "start": self.phase == QUEUE,
             "input-folder": self.phase == QUEUE and len(self.queue) == 0,
-            "remove": bool(waiting),
+            "remove": self._can_remove(),
             "settings-button": not running,
             "retry": self.phase == RESULTS and bool(self.queue.having(FAILED, STOPPED)),
             "stop": running,
@@ -170,7 +180,7 @@ class Shell(App):
         del parameters
         allowed = {
             "start": self.phase != RUN and bool(self.queue.having(WAITING)),
-            "remove": bool(self.queue.having(WAITING)),
+            "remove": self._can_remove(),
             "settings": self.phase != RUN,
             "details": self.phase == RUN,
             "log": self.phase != QUEUE,

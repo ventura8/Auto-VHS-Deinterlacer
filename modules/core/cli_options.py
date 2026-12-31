@@ -1,11 +1,11 @@
 """The command line's own switches, taken out before what is left is read as files and folders."""
 
-from pathlib import Path
+import sys
 
 NO_PAUSE_FLAG = "--no-pause"
 # The launcher's switch (auto_deinterlancer_tui.py), accepted here too: auto_deinterlancer.py is always the plain console.
 NO_TUI_FLAG = "--no-tui"
-FILES_FROM_FLAG = "--files-from"
+FILES_FROM_FLAG = "--files-from-stdin"
 HELP_FLAGS = frozenset(("-h", "--help"))
 HELP = """\
 Auto-VHS-Deinterlacer
@@ -19,8 +19,8 @@ Options:
                its run is done.
   --no-tui     Plain console instead of the full-screen interface that start.sh
                and start.bat open (also AUTO_VHS_TUI=0).
-  --files-from LIST
-               Read more paths from the text file LIST, one a line.
+  --files-from-stdin
+               Read more paths from standard input, one a line.
 
 With no arguments the full-screen interface opens. The plain console asks for a
 file instead; Enter there scans the 'input' folder. Each result is written
@@ -39,12 +39,12 @@ def strip_flag(argv):
 
 
 def expand_file_list(argv):
-    """``argv`` with ``--files-from LIST`` replaced by the paths in LIST: a long queue does not fit a Windows command line."""
-    if FILES_FROM_FLAG not in argv[:-1]:
+    """``argv`` with the switch replaced by the paths on standard input: a long queue does not fit a Windows command line."""
+    if FILES_FROM_FLAG not in argv:
         return argv
     at = argv.index(FILES_FROM_FLAG)
-    _flag, listed, *after = argv[at:]
-    lines = Path(listed).read_text(encoding="utf-8").split("\n")
+    _flag, *after = argv[at:]
+    lines = sys.stdin.buffer.read().decode("utf-8").splitlines()
     return [*argv[:at], *filter(None, lines), *after]
 
 

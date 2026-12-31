@@ -83,7 +83,7 @@ The search finds every setting that holds one value, by its name in
 | Ctrl+O | Browses for files |
 | F2 | Settings |
 | Tab, Shift+Tab | Next or previous field or button |
-| Delete | Takes the selected file out of the list |
+| Delete | Takes the selected file out of the list; during a run, only one added after it started |
 | F3 | Shows or hides the details of a run |
 | Ctrl+L | Opens or closes the log card |
 | Ctrl+C | Asks to stop the run; pressed again, stops at once; quits when idle |

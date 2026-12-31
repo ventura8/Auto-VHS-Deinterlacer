@@ -64,13 +64,14 @@ class Run:
         """Starts the child; OSError when the system cannot."""
         listed = self.folder / "files.txt"
         listed.write_text("".join(f"{path}\n" for path in self.files), encoding="utf-8")
-        self.process = self._launch(listed)
+        with listed.open("rb") as paths:
+            self.process = self._launch(paths)
         self._reader.start()
 
-    def _launch(self, listed):
+    def _launch(self, paths):
         return subprocess.Popen(
-            [sys.executable, str(APP), NO_PAUSE_FLAG, FILES_FROM_FLAG, str(listed)],
-            stdin=subprocess.DEVNULL,
+            [sys.executable, str(APP), NO_PAUSE_FLAG, FILES_FROM_FLAG],
+            stdin=paths,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             env=self._environment(),

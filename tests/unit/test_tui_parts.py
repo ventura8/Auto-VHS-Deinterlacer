@@ -141,7 +141,8 @@ def test_an_unfinished_line_keeps_only_the_last_bar_state():
 
 CHILD = """
 import os, sys, time
-listed = open(sys.argv[sys.argv.index("--files-from") + 1], encoding="utf-8").read().split()
+assert "--files-from-stdin" in sys.argv
+listed = sys.stdin.buffer.read().decode("utf-8").split()
 print("files", len(listed), bool(os.environ["AUTO_VHS_INTERFACE_PARENT"]), flush=True)
 if "wait" in listed[0]:
     time.sleep(60)

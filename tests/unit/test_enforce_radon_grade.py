@@ -15,6 +15,12 @@ import pytest
 _SCRIPT = Path(__file__).parents[2] / ".github" / "scripts" / "enforce_radon_grade.py"
 
 
+@pytest.fixture(autouse=True)
+def _scripts_beside_the_gate(monkeypatch):
+    """The gate imports a script from its own folder, as Python allows when it is run directly."""
+    monkeypatch.syspath_prepend(str(_SCRIPT.parent))
+
+
 def _load_radon_gate() -> dict:
     """Return the CI script's namespace; a non-"__main__" run name leaves main() uncalled."""
     return runpy.run_path(str(_SCRIPT), run_name="enforce_radon_grade")

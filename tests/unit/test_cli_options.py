@@ -1,5 +1,6 @@
 """The command line's own switches (modules/core/cli_options.py) and what the console does with them."""
 
+import io
 from unittest.mock import patch
 
 import pytest
@@ -8,13 +9,13 @@ from modules.core import cli_options
 from modules.runtime import pipeline
 
 
-def test_the_file_list_argument(tmp_path):
-    """The file list argument."""
-    listed = tmp_path / "files.txt"
-    listed.write_text("a b.mp4\nc.mp4\n", encoding="utf-8")
-    argv = ["x.mp4", "--no-pause", "--files-from", str(listed), "--no-tui", "y.mp4"]
-    assert cli_options.paths_only(argv) == (["x.mp4", "a b.mp4", "c.mp4", "y.mp4"], True)
-    assert cli_options.expand_file_list(["--files-from"]) == ["--files-from"]
+def test_the_file_list_on_standard_input(monkeypatch):
+    """The paths take the place of the switch, whatever the console's own encoding; without it nothing is read."""
+    monkeypatch.setattr("sys.stdin", io.TextIOWrapper(io.BytesIO("a b.mp4\r\nCrăciun.mp4\n".encode()), encoding="ascii"))
+    argv = ["x.mp4", "--no-pause", "--files-from-stdin", "--no-tui", "y.mp4"]
+    assert cli_options.paths_only(argv) == (["x.mp4", "a b.mp4", "Crăciun.mp4", "y.mp4"], True)
+    monkeypatch.setattr("sys.stdin", None)
+    assert cli_options.paths_only(["x.mp4"]) == (["x.mp4"], False)
 
 
 @pytest.mark.parametrize("flag", ["-h", "--help"])

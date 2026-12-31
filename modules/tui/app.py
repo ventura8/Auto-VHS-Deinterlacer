@@ -12,7 +12,7 @@ from modules.core.settings_rules import APP_DIR, CONFIG_PATH
 from . import dialogs
 from .browse import Browser
 from .drop_field import QUIET_S, Burst, PathInput
-from .file_queue import RUNNING, WAITING
+from .file_queue import WAITING
 from .log_card import LogCard
 from .run_card import RunCard
 from .running import RunningShell
@@ -179,7 +179,11 @@ class DeinterlacerApp(RunningShell):
         """Takes the selected file out of the list."""
         paths = list(self.queue.entries)
         row = self.query_one(DataTable).cursor_row
-        if 0 <= row < len(paths) and self.queue.entries[paths[row]].state != RUNNING:
-            self.queue.remove(paths[row])
-            self.say(f"Removed {paths[row].name} from the list (the file itself stays)")
-            self._refresh_all()
+        if not 0 <= row < len(paths):
+            return
+        if self.in_this_run(paths[row]):
+            self.say(f"{paths[row].name} is part of this run. Stop the run to take it out", warn=True)
+            return
+        self.queue.remove(paths[row])
+        self.say(f"Removed {paths[row].name} from the list (the file itself stays)")
+        self._refresh_all()

@@ -8,6 +8,7 @@ from pathlib import Path
 from string import Template
 
 from defusedxml import ElementTree as et
+from working_tree import confine_to_working_tree
 
 LABEL_WIDTH = 61
 # Verdana at 11 px; any other character is as wide as a digit.
@@ -56,10 +57,15 @@ def badge(percent: float) -> str:
 def main() -> int:
     """Write the badge for a coverage report."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("coverage_xml", type=Path)
-    parser.add_argument("badge_svg", type=Path)
+    parser.add_argument("coverage_xml")
+    parser.add_argument("badge_svg")
     args = parser.parse_args()
-    args.badge_svg.write_text(badge(total_coverage(args.coverage_xml)), encoding="utf-8")
+    try:
+        report = confine_to_working_tree(args.coverage_xml, "coverage_xml")
+        target = confine_to_working_tree(args.badge_svg, "badge_svg")
+    except ValueError as error:
+        parser.error(str(error))
+    target.write_text(badge(total_coverage(report)), encoding="utf-8")
     return 0
 
 

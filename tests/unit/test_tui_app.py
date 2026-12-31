@@ -240,6 +240,30 @@ def test_files_added_during_a_run_are_deinterlaced_after_it(tapes):
     drive(steps, tapes[:1])
 
 
+def test_only_files_the_run_does_not_have_can_be_removed(tapes):
+    """The child works through the files it was given, so only one added later can leave the list."""
+
+    async def steps(app, pilot):
+        app.add_paths(tapes[:1])
+        await pilot.press("f5")
+        await pilot.pause()
+        assert not app.query_one("#remove").display
+        app.add_paths(tapes[1:])
+        assert app.query_one("#remove").display
+        table = app.query_one(DataTable)
+        table.move_cursor(row=0)
+        app.action_remove()
+        assert list(app.queue.entries) == tapes
+        table.move_cursor(row=1)
+        app.action_remove()
+        assert list(app.queue.entries) == tapes[:1]
+        app.action_remove()
+        app.run_child.code = 0
+        await turn(app, pilot)
+
+    drive(steps)
+
+
 def test_the_stop_question(tapes):
     """The stop question."""
 
