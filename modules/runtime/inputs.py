@@ -4,31 +4,14 @@ import sys
 from pathlib import Path
 
 from modules.core.config import CONFIG
-from modules.core.utils import log_debug, log_info
-
-VIDEO_EXTENSIONS = {".mp4", ".mkv", ".avi", ".mov", ".ts", ".m2ts", ".mpg", ".mpeg"}
-_LEGACY_OUTPUT_TOKENS = ("_deinterlaced", "_intermediate")
-
-
-def _excluded_name_tokens() -> tuple[str, ...]:
-    """Name fragments that mark a file as one of our own outputs.
-
-    The configured ``output_suffix`` values are included, not just the historic
-    defaults: with a custom suffix such as ``_restored`` a folder scan would
-    otherwise queue a finished output and deinterlace it a second time.
-    """
-    configured = (
-        CONFIG.get("output_suffix", "_deinterlaced_prores"),
-        CONFIG.get("output_suffix_av1", "_deinterlaced_av1"),
-    )
-    return _LEGACY_OUTPUT_TOKENS + tuple(token for token in configured if isinstance(token, str) and token)
+from modules.core.outputs import VIDEO_EXTENSIONS, is_capture_name
+from modules.core.path_drop import paths_in
+from modules.core.utils import log_debug, log_error, log_info
 
 
 def _is_candidate_video(path: Path, video_exts: set) -> bool:
     """Return whether a path is an unprocessed video file input."""
-    if not path.is_file() or path.suffix.lower() not in video_exts:
-        return False
-    return not any(token in path.name for token in _excluded_name_tokens())
+    return path.is_file() and is_capture_name(path, CONFIG, video_exts)
 
 
 def _scan_directory(path: Path, video_exts: set) -> list:
@@ -65,16 +48,6 @@ def _print_interactive_help():
     print("-" * 60 + "\n")
 
 
-def _strip_wrapping_quotes(value: str) -> str:
-    """Remove a matching pair of surrounding quotes and unescape spaces from a user-supplied path."""
-    cleaned = value.strip()
-    if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
-        cleaned = cleaned[1:-1]
-    if sys.platform != "win32":
-        cleaned = cleaned.replace("\\ ", " ")
-    return cleaned
-
-
 def _expand_input_path(path: Path, video_exts: set) -> list[Path]:
     """Expand a file or directory argument into input video paths."""
     if path.is_file():
@@ -82,6 +55,16 @@ def _expand_input_path(path: Path, video_exts: set) -> list[Path]:
     if path.is_dir():
         return _scan_directory(path, video_exts)
     return []
+
+
+def _expand_dropped_paths(paths: list[Path], video_exts: set) -> list[Path]:
+    """The videos in what was dropped on the prompt: one path or several, files or folders."""
+    files = []
+    for path in paths:
+        if not path.exists():
+            log_error(f"Input not found: {path}")
+        files.extend(_expand_input_path(path, video_exts))
+    return files
 
 
 def _get_default_input_files(video_exts: set) -> list[Path]:
@@ -102,10 +85,7 @@ def _get_interactive_input(video_exts: set) -> list:
         if not user_input:
             return _get_default_input_files(video_exts)
 
-        cleaned_input = _strip_wrapping_quotes(user_input)
-        path = Path(cleaned_input)
-        if path.exists():
-            return _expand_input_path(path, video_exts)
+        return _expand_dropped_paths(paths_in(user_input), video_exts)
     except (EOFError, KeyboardInterrupt):
         log_info("\n>> Interactive input cancelled. Exiting.")
     return []

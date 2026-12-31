@@ -63,7 +63,7 @@ import threading
 import time
 from pathlib import Path
 
-from modules.core import telemetry
+from modules.core import cli_options, interface_parent, outputs, telemetry
 from modules.core.config import (
     AUDIO_BITRATE,
     AUDIO_CODEC,
@@ -79,6 +79,7 @@ from modules.core.config import (
     TV_STANDARD,
 )
 from modules.core.utils import (
+    ACTIVE_PROCS,
     _show_banner,
     check_requirements,
     cleanup_legacy_cache_dir,
@@ -98,6 +99,7 @@ from modules.core.utils import (
     setup_environment,
     update_progress,
 )
+from modules.runtime import run_status
 from modules.runtime.encoders import get_video_encoder_args, log_encoder_execution_path
 from modules.runtime.inputs import get_input_files
 from modules.runtime.results import calculate_batch_speed as _calculate_batch_speed
@@ -187,13 +189,7 @@ def _get_excessive_drift_message(video_duration: float, abs_diff: float) -> str 
 
 def _get_output_path(input_path: Path) -> Path:
     """Constructs the output file path based on config and encoder."""
-    stem = input_path.stem
-    work_dir = input_path.parent
-    suffix_out = CONFIG.get("output_suffix", "_deinterlaced_prores")
-    if ENCODER == "av1":
-        suffix_out = CONFIG.get("output_suffix_av1", "_deinterlaced_av1")
-    output_ext = ".mov" if ENCODER == "prores" else ".mkv"
-    return work_dir / f"{stem}{suffix_out}{output_ext}"
+    return outputs.output_path(input_path, ENCODER, CONFIG)
 
 
 def _calculate_audio_sync(input_path: Path, video_duration: float) -> float:
@@ -345,6 +341,7 @@ def _update_encoding_progress(line_str: str, duration_sec: float, total_ts: str 
 
     overall_sec = min(duration_sec, offset_sec + sec)
     pct = (overall_sec / duration_sec) * 100
+    run_status.percent(pct)
     eta_str = _format_eta(speed, duration_sec, overall_sec)
     update_progress(pct, "Encoding", _format_time_display(overall_sec, total_ts), speed, eta_str, process_name="FFmpeg")
 
@@ -429,6 +426,8 @@ def _run_encoding_pipeline(vspipe_cmd, ffmpeg_cmd, duration_sec, offset_sec: flo
             subprocess.Popen(vspipe_cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=vspipe_env) as p_vspipe,
             subprocess.Popen(ffmpeg_cmd, stdin=p_vspipe.stdout, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as p_ffmpeg,
         ):
+            # A stop ends both here; otherwise it would wait for the whole segment.
+            ACTIVE_PROCS[:] = [p_vspipe, p_ffmpeg]
             stderr_lines = _collect_pipeline_stderr(p_vspipe, p_ffmpeg, duration_sec, total_ts, offset_sec)
 
         if _pipeline_succeeded(p_ffmpeg, p_vspipe):
@@ -715,7 +714,9 @@ def _log_space_projection(job: dict, workspace: VideoWorkspace, segment_file: Pa
 
 def _encode_all_segments(job: dict, workspace: VideoWorkspace, extension: str) -> bool:
     """Encode every planned segment in order, stopping at the first failure."""
+    run_status.step(run_status.ENCODE)
     for index in range(len(job["segments"])):
+        run_status.part(index + 1, len(job["segments"]))
         if not _encode_segment(job, workspace, index, extension):
             return False
     return True
@@ -751,6 +752,7 @@ def _ensure_mux_space(workspace: VideoWorkspace, segment_files: list[Path]) -> b
 
 def _mux_final_output(job: dict, workspace: VideoWorkspace, input_path: Path, extension: str) -> bool:
     """Concatenate finished segments and mux the source audio into the part file."""
+    run_status.step(run_status.FINISH)
     log_info("\n>> Joining segments and muxing source audio...")
     segment_files = [segment_path(workspace, index, extension) for index in range(len(job["segments"]))]
     if not _ensure_mux_space(workspace, segment_files):
@@ -832,9 +834,9 @@ def _get_speed_multiplier(duration_sec: float, elapsed_sec: float) -> float | No
     return duration_sec / elapsed_sec
 
 
-def _prompt_before_exit_if_interactive():
+def _prompt_before_exit_if_interactive(no_pause=False):
     """Keep the console window open for double-click launches."""
-    if len(sys.argv) == 1:
+    if len(sys.argv) == 1 and not no_pause:
         try:
             input("\nPress Enter to exit...")
         except (EOFError, KeyboardInterrupt):
@@ -852,12 +854,14 @@ def _process_batch(input_files: list[Path]) -> list[dict]:
     for index, input_file in enumerate(input_files, start=1):
         _log_batch_result(index, len(input_files))
         started_at = time.time()
+        run_status.begin_file(input_file)
         try:
             result = process_video(input_file)
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as error:
             telemetry.capture_exception(error, "batch")
             log_error(f"[ERROR] Failed processing {input_file}: {error}")
             result = _build_result(input_file, None, "failed", time.time() - started_at)
+        run_status.end_file(input_file, (result or {}).get("status"))
         if result:
             results.append(result)
             telemetry.emit(
@@ -917,9 +921,14 @@ def _get_or_prompt_input_files() -> list[Path]:
 
 def main():
     """Run preflight checks, gather inputs, and process queued files."""
+    if cli_options.wants_help(sys.argv[1:]):
+        print(cli_options.HELP)
+        return
+    sys.argv[1:], no_pause = cli_options.paths_only(sys.argv[1:])
+    interface_parent.start_watchdog()
     with telemetry.session(get_app_version()) as outcome:
         _main(outcome)
-    _prompt_before_exit_if_interactive()
+    _prompt_before_exit_if_interactive(no_pause)
 
 
 def _main(outcome):
@@ -934,7 +943,8 @@ def _main(outcome):
 
     log_info(f"Queue Size: {len(input_files)} videos")
 
-    results = _process_batch(input_files)
+    with run_status.tracking(input_files, get_duration):
+        results = _process_batch(input_files)
     success, skipped, failed = _get_batch_counts(results)
     outcome.update(status="failed" if failed else "success", total=len(input_files), success=success, skipped=skipped, failed=failed)
 

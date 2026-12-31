@@ -26,7 +26,7 @@ if [[ "${AVD_SONAR_SKIP_TESTS:-0}" != "1" ]]; then
   mkdir -p "$REPO_ROOT/assets" "$REPO_ROOT/input"
   touch "$REPO_ROOT/input/test_video.mp4"
   ( cd "$REPO_ROOT" && AUTO_VHS_SKIP_HW_DETECT=1 poetry run pytest \
-      --cov=modules --cov=auto_deinterlancer --cov-branch \
+      --cov=modules --cov=auto_deinterlancer --cov=auto_deinterlancer_tui --cov-branch \
       --cov-report=xml:assets/coverage.xml \
       --junitxml=assets/pytest-report.xml \
       -q tests/ )

@@ -22,7 +22,9 @@
 
 ## File Structure
 
-- `auto_deinterlancer.py`: Thin entry point wrapper.
+- `auto_deinterlancer.py`: Thin entry point wrapper, always the plain console.
+- `auto_deinterlancer_tui.py`: What the launchers open: the [text interface](text_interface.md) or the plain console.
+- `modules/tui/`: The text interface.
 - `modules/core/`: Shared configuration and runtime-agnostic helpers.
   - `config.py`: Hardware-aware settings and `.yaml` loading.
   - `utils.py`: Logging, progress tracking, and OS-level utilities.
@@ -32,8 +34,8 @@
   - `vspipe.py`: VapourSynth script generation and metadata retrieval.
   - `vspipe_native.py`: Native Python fallback output writer.
 - `.\install.ps1`: Local installer that provisions a pip-backed VapourSynth runtime.
-- `start.bat`: Drag & Drop launcher; supports both `.venv` and `.VENV` and exits
-  cleanly when interactive input is cancelled.
+- `start.bat`: Drag & Drop launcher of the text interface; supports both `.venv`
+  and `.VENV`.
 - `config.yaml`: User settings.
 - `.\run_pipeline_localy.ps1`: Automated lint/test/coverage pipeline.
 

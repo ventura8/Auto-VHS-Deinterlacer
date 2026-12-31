@@ -23,6 +23,7 @@ mkdir -p "${OUTPUT_DIR}"
 
 # Copy application files
 cp -r "${REPO_ROOT}/auto_deinterlancer.py" "${BUILD_DIR}/opt/auto-vhs-deinterlacer/"
+cp -r "${REPO_ROOT}/auto_deinterlancer_tui.py" "${BUILD_DIR}/opt/auto-vhs-deinterlacer/"
 cp -r "${REPO_ROOT}/config.yaml" "${BUILD_DIR}/opt/auto-vhs-deinterlacer/"
 cp -r "${REPO_ROOT}/install.sh" "${BUILD_DIR}/opt/auto-vhs-deinterlacer/"
 cp -r "${REPO_ROOT}/start.sh" "${BUILD_DIR}/opt/auto-vhs-deinterlacer/"

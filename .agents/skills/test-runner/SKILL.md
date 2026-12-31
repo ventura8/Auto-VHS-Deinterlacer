@@ -15,7 +15,7 @@ Use this skill to execute unit tests, integration tests, and native fallback tes
    - Hardware detection APIs (CUDA / PyTorch GPU memory probing) via `AUTO_VHS_SKIP_HW_DETECT=1`.
    - File system I/O when simulating error cases.
 1. **Never Mock Owned Project Code**: Do not mock internal business logic or cross-call functions from `auto_deinterlancer.py`, `modules.core.*`, or `modules.runtime.*`. Execute real module code.
-1. **Coverage Invariant**: Maintain ≥90% line coverage across all product modules (`auto_deinterlancer.py`, `modules/core/*.py`, `modules/runtime/*.py`) with branch coverage tracking enabled.
+1. **Coverage Invariant**: Maintain ≥90% line coverage across all product modules (`auto_deinterlancer.py`, `auto_deinterlancer_tui.py`, `modules/**/*.py`) with branch coverage tracking enabled.
 
 ## Running Test Suites
 
@@ -61,7 +61,7 @@ To measure coverage accurately and generate `assets/coverage.xml`:
 $prevSkipHw = $env:AUTO_VHS_SKIP_HW_DETECT
 $env:AUTO_VHS_SKIP_HW_DETECT = "1"
 try {
-    .\.VENV\Scripts\python.exe -m pytest --cov=modules --cov=auto_deinterlancer --cov-branch --cov-report=xml:assets/coverage.xml --cov-report=term --cov-fail-under=90 tests/
+    .\.VENV\Scripts\python.exe -m pytest --cov=modules --cov=auto_deinterlancer --cov=auto_deinterlancer_tui --cov-branch --cov-report=xml:assets/coverage.xml --cov-report=term --cov-fail-under=90 tests/
     if ($LASTEXITCODE -ne 0) {
         throw "Pytest failed with exit code $LASTEXITCODE"
     }

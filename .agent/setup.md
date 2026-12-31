@@ -24,12 +24,12 @@ Set `AUTO_VHS_TELEMETRY_ENABLED=false` to disable both signals.
 - `$tomlFiles = git ls-files "*.toml";`
   `.\.VENV\Scripts\python.exe -m poetry run taplo lint $tomlFiles`
 - `.\.VENV\Scripts\python.exe -m poetry run bandit -ll -r`
-  `auto_deinterlancer.py modules .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts`
 - `.\.VENV\Scripts\python.exe -m poetry run pip-audit`
 - `.\.VENV\Scripts\python.exe -m poetry run black --check`
-  `auto_deinterlancer.py modules tests .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts`
 - `.\.VENV\Scripts\python.exe -m isort --check-only`
-  `auto_deinterlancer.py modules tests .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts`
 - `.\.VENV\Scripts\python.exe -m ruff check .`
 - `.\.VENV\Scripts\python.exe -m flake8 .`
 - `.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py`

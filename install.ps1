@@ -889,17 +889,22 @@ goto loop_args
 :run_app
 set "PYTHON_EXE=.venv\Scripts\python.exe"
 if not exist "%PYTHON_EXE%" set "PYTHON_EXE=.VENV\Scripts\python.exe"
-"%PYTHON_EXE%" auto_deinterlancer.py %CMD_ARGS%
-
-if %errorlevel% neq 0 (
-    echo.
-    echo [APP ERROR] The application crashed or exited with an error.
-    pause
-) else (
-    echo.
-    echo Application finished.
-    pause
+REM The text interface keeps its results on screen until it is closed, then leaves this file: no second pause.
+set "AUTO_VHS_CLOSED_FILE=%TEMP%\auto-vhs-closed-%RANDOM%%RANDOM%.txt"
+"%PYTHON_EXE%" auto_deinterlancer_tui.py --no-pause %CMD_ARGS%
+set "RC=%errorlevel%"
+if exist "%AUTO_VHS_CLOSED_FILE%" (
+    del "%AUTO_VHS_CLOSED_FILE%"
+    exit /b %RC%
 )
+echo.
+if %RC% neq 0 (
+    echo [APP ERROR] The application crashed or exited with an error.
+) else (
+    echo Application finished.
+)
+pause
+exit /b %RC%
 "@
 Set-Content -Path "start.bat" -Value $batchContent
 

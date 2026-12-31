@@ -1,6 +1,8 @@
 # UI Standards
 
-To maintain a "Studio Reference" aesthetic, the CLI must follow these rules:
+The full-screen interface has its own page: [Text Interface](text_interface.md).
+
+To maintain a "Studio Reference" aesthetic, the plain console must follow these rules:
 
 ## 1. Startup Sequence
 
@@ -26,7 +28,7 @@ To maintain a "Studio Reference" aesthetic, the CLI must follow these rules:
 ## 3. Input Handling
 
 - **Drag & Drop**: Primary method.
-- **Interactive**: Fallback if no args provided.
+- **Interactive**: Fallback if no args provided; takes one or several paths.
 - **Batch**: If a folder is dropped, process all valid video extensions.
 
 ## 4. Rendering Progress

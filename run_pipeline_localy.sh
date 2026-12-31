@@ -64,25 +64,25 @@ fi
 "$VENV_PY" -m poetry run taplo lint "${TOML_FILES[@]}"
 
 step "Run Bandit Security Scan"
-"$VENV_PY" -m poetry run bandit -ll -r auto_deinterlancer.py modules .github/scripts
+"$VENV_PY" -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 
 step "Run pip-audit Dependency Scan"
 "$VENV_PY" -m poetry run pip-audit
 
 step "Run Black"
-"$VENV_PY" -m poetry run black --check auto_deinterlancer.py modules tests .github/scripts
+"$VENV_PY" -m poetry run black --check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 step "Run isort"
-"$VENV_PY" -m poetry run isort --check-only auto_deinterlancer.py modules tests .github/scripts
+"$VENV_PY" -m poetry run isort --check-only auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 step "Run Ruff"
-"$VENV_PY" -m poetry run ruff check auto_deinterlancer.py modules tests .github/scripts
+"$VENV_PY" -m poetry run ruff check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 step "Run Flake8"
-"$VENV_PY" -m poetry run flake8 auto_deinterlancer.py modules tests .github/scripts
+"$VENV_PY" -m poetry run flake8 auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 step "Run Pylint"
-"$VENV_PY" -m poetry run pylint auto_deinterlancer.py modules tests .github/scripts
+"$VENV_PY" -m poetry run pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 RADON_FAILURES=()
 
@@ -96,11 +96,11 @@ step "Run Radon Maintainability"
     || RADON_FAILURES+=("Radon Maintainability")
 
 step "Run Radon Raw Metrics"
-"$VENV_PY" -m poetry run radon raw auto_deinterlancer.py modules tests .github/scripts | tee assets/radon_raw.txt \
+"$VENV_PY" -m poetry run radon raw auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts | tee assets/radon_raw.txt \
     || RADON_FAILURES+=("Radon Raw Metrics")
 
 step "Run Radon Halstead Metrics"
-"$VENV_PY" -m poetry run radon hal auto_deinterlancer.py modules tests .github/scripts | tee assets/radon_hal.txt \
+"$VENV_PY" -m poetry run radon hal auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts | tee assets/radon_hal.txt \
     || RADON_FAILURES+=("Radon Halstead Metrics")
 
 step "Check Radon Status"
@@ -138,7 +138,7 @@ trap cleanup_mock_video EXIT
 step "Run tests with coverage"
 mkdir -p assets
 AUTO_VHS_SKIP_HW_DETECT=1 "$VENV_PY" -m poetry run pytest \
-    --cov=modules --cov=auto_deinterlancer \
+    --cov=modules --cov=auto_deinterlancer --cov=auto_deinterlancer_tui \
     --cov-branch \
     --cov-report=xml:assets/coverage.xml \
     --cov-report=term \
@@ -152,7 +152,7 @@ step "Generate Coverage Summary"
 "$VENV_PY" -m poetry run python .github/scripts/generate_coverage_summary.py assets/coverage.xml > assets/coverage_summary.md
 
 step "Generate coverage badge"
-"$VENV_PY" -m poetry run genbadge coverage -i assets/coverage.xml -o assets/coverage.svg
+"$VENV_PY" -m poetry run python .github/scripts/generate_coverage_badge.py assets/coverage.xml assets/coverage.svg
 echo "Badge updated: assets/coverage.svg"
 
 echo "Local pipeline completed successfully."

@@ -269,20 +269,14 @@ def testget_input_files_cli():
                 assert len(files) == 1
 
 
-def testget_input_files_interactive():
+def testget_input_files_interactive(tmp_path):
     """Test interactive inputs and quoted cleaning."""
     get_input_files = importlib.import_module("modules.runtime.pipeline").get_input_files
 
-    with patch("builtins.input") as mock_input:
-        with patch("modules.runtime.inputs.Path") as mock_path_class:
-            mock_input.return_value = '"tape.mp4"'
-            mock_p = mock_path_class.return_value
-            mock_p.is_file.return_value = True
-            mock_p.suffix = ".mp4"
-            mock_p.name = "tape.mp4"
-            with patch("sys.argv", ["script.py"]):
-                files = get_input_files()
-                assert len(files) == 1
+    tape = tmp_path / "tape.mp4"
+    tape.touch()
+    with patch("builtins.input", return_value=f'"{tape}"'), patch("sys.argv", ["script.py"]):
+        assert get_input_files() == [tape]
 
 
 def test_create_vpy_script():

@@ -204,24 +204,24 @@ def testget_input_files_cli_dir(ad):
                     assert len(files) == 1
 
 
-def testget_input_files_single_quote(ad):
+def testget_input_files_single_quote(ad, tmp_path):
     """Test single quote cleanup."""
-    with patch("builtins.input", return_value="'video.mp4'"):
-        with patch("sys.argv", ["script.py"]):
-            with patch("modules.runtime.inputs.Path") as mock_path_cls:
-                mock_instance = mock_path_cls.return_value
-                mock_instance.configure_mock(
-                    **{
-                        "is_file.return_value": True,
-                        "exists.return_value": True,
-                        "suffix": ".mp4",
-                    }
-                )
-                mock_instance.resolve.return_value = mock_instance
+    video = tmp_path / "video.mp4"
+    video.touch()
+    with patch("builtins.input", return_value=f"'{video}'"), patch("sys.argv", ["script.py"]):
+        assert ad.get_input_files() == [video]
 
-                files = ad.get_input_files()
-                assert len(files) == 1
-                # MockPath.assert_called_with("video.mp4")
+
+def testget_input_files_several_dropped_and_one_missing(ad, tmp_path):
+    """Every file of one drop is taken, and one that is not there is named."""
+    videos = [tmp_path / "tape one.mp4", tmp_path / "tape two.mkv"]
+    for video in videos:
+        video.touch()
+    dropped = " ".join(f'"{path}"' for path in [*videos, tmp_path / "gone.mp4"])
+    with patch("builtins.input", return_value=dropped), patch("sys.argv", ["script.py"]):
+        with patch("modules.runtime.inputs.log_error") as said:
+            assert ad.get_input_files() == videos
+    assert "gone.mp4" in said.call_args.args[0]
 
 
 def testget_input_files_no_default(ad):

@@ -3,7 +3,10 @@
 Better Stack errors and analytics are configured through environment variables,
 enabled by default with a bundled public DSN and global/independent opt-outs. See [Better Stack](BETTER_STACK.md).
 
-The project uses `config.yaml` as the central source of truth.
+The project uses `config.yaml` as the central source of truth. F2 in the
+[text interface](text_interface.md) changes it in place and keeps its comments.
+
+FLAC sound needs the `av1` encoder: a ProRes `.mov` file cannot hold it.
 
 ## Default `config.yaml`
 

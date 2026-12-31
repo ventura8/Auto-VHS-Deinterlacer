@@ -11,7 +11,7 @@ Project configuration lives in [`sonar-project.properties`](../sonar-project.pro
 | --- | --- |
 | Organization | `ventura8` |
 | Project key | `ventura8_Auto-VHS-Deinterlacer` |
-| Sources | `auto_deinterlancer.py`, `modules`, `tools`, `.github/scripts` |
+| Sources | `auto_deinterlancer.py`, `auto_deinterlancer_tui.py`, `modules`, `tools`, `.github/scripts` |
 | Tests | `tests` |
 | Coverage report | `assets/coverage.xml` (Cobertura, from `pytest-cov`) |
 | Test execution report | `assets/pytest-report.xml` (JUnit, from `pytest --junitxml`) |

@@ -37,6 +37,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "..\..\..\auto_deinterlancer.py"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\..\..\auto_deinterlancer_tui.py"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\..\start.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\..\config.yaml"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\..\install.ps1"; DestDir: "{app}"; Flags: ignoreversion

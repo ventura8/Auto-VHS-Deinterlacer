@@ -9,6 +9,7 @@ from pathlib import Path
 
 DEFAULT_TARGETS = [
     "auto_deinterlancer.py",
+    "auto_deinterlancer_tui.py",
     "modules",
     "tests",
     ".github/scripts",

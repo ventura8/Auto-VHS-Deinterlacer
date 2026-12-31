@@ -6,6 +6,9 @@ Logs use `log` envelope items, so successful processing does not create error
 issues. No private Logs ingestion token or management API credential is bundled.
 The optional private HTTP Logs route uses the official Logtail handler.
 
+The [text interface](text_interface.md) shows a short notice of this once, before
+its first run, unless both signals are off.
+
 ## Opt out or customize delivery
 
 No environment setup is required for the default deployment. To disable both

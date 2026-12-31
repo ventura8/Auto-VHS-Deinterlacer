@@ -24,7 +24,7 @@ Use this skill for changes to CI/CD or the local validation pipeline.
 
 - `.\.VENV\Scripts\python.exe -m ruff check .`
 - `.\.VENV\Scripts\python.exe -m flake8 .`
-- `.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py modules .github/scripts`
+- `.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts`
 - `.\.VENV\Scripts\python.exe -m pytest -o addopts=`
 - `.\run_pipeline_localy.ps1`
 

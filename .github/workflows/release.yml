@@ -200,7 +200,7 @@ jobs:
           Write-Host "Installed to: $installPath"
           Set-Location $installPath
           .\install.ps1 -NoPause
-          .\.venv\Scripts\python.exe -c "import yaml, sentry_sdk, logtail"
+          .\.venv\Scripts\python.exe -c "import yaml, sentry_sdk, logtail, textual, psutil"
           if ($LASTEXITCODE -ne 0) { throw "Installed runtime dependencies are incomplete" }
           .\.venv\Scripts\python.exe -m pip install pytest pytest-cov defusedxml
           $env:AUTO_VHS_SKIP_HW_DETECT = "1"
@@ -221,7 +221,7 @@ jobs:
           fi
           sudo chown -R "$(id -u):$(id -g)" .
           ./install.sh
-          .venv/bin/python -c "import yaml, sentry_sdk, logtail"
+          .venv/bin/python -c "import yaml, sentry_sdk, logtail, textual, psutil"
           .venv/bin/python -m pip install pytest pytest-cov defusedxml
           .venv/bin/python -m pytest -v --no-cov "$GITHUB_WORKSPACE/tests/e2e/test_e2e_installed_scenarios.py"
 

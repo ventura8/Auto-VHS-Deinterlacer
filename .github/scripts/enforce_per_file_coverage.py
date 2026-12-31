@@ -14,7 +14,7 @@ def _is_measured_source(path_str: str) -> bool:
     """Return whether a repo-relative path is one of the measured source files."""
     if not path_str.endswith(".py"):
         return False
-    return path_str == "auto_deinterlancer.py" or path_str.startswith("modules/")
+    return path_str in ("auto_deinterlancer.py", "auto_deinterlancer_tui.py") or path_str.startswith("modules/")
 
 
 def _extract_coverage_entry(cls, source_roots: list[str]) -> tuple[str, float] | None:

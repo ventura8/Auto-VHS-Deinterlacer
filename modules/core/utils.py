@@ -761,6 +761,7 @@ def get_start_time(file_path, stream_type="v"):
 
 
 __all__ = [
+    "ACTIVE_PROCS",
     "get_project_root",
     "get_app_version",
     "is_python_vspipe_launcher",
