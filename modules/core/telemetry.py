@@ -18,6 +18,7 @@ from contextlib import contextmanager
 import sentry_sdk
 from logtail.helpers import LogtailContext
 
+from modules.core.telemetry_notice import switched_on as _enabled
 from modules.core.telemetry_transport import BoundedLogtailHandler, PublicLogHandler
 
 # Submission-only DSN, safe for client distribution; never a management token.
@@ -67,10 +68,6 @@ def _safe_exception(exception, handled):
         "stacktrace": {"frames": frames},
         "mechanism": {"type": "generic", "handled": handled},
     }
-
-
-def _enabled(name):
-    return os.environ.get(name, "true").strip().lower() in {"1", "true", "yes", "on"}
 
 
 def _endpoint_valid(endpoint):

@@ -1,0 +1,91 @@
+Screen { layout: vertical; overflow: hidden; }
+
+#top { height: 1; padding: 0 2; background: $panel; }
+#title { width: 1fr; color: $primary; text-style: bold; }
+#encoder { width: auto; color: $text-muted; }
+
+#drop { height: auto; margin: 1 2 0 2; padding: 1 2; border: round $primary; }
+#drop-title { text-align: center; text-style: bold; margin-bottom: 1; }
+#path { border: tall $panel; }
+#path:focus { border: tall $primary; }
+
+#progress { height: auto; margin: 1 2 0 2; padding: 0 2; border: round $primary; display: none; }
+#activity { height: auto; text-style: bold; }
+#bar { width: 100%; }
+#bar Bar { width: 1fr; }
+#bar Bar > .bar--bar { color: $primary; }
+#bar Bar > .bar--complete { color: $primary; }
+
+#details { height: auto; margin-top: 1; display: none; }
+#steps { width: 3fr; height: auto; }
+#facts { width: 2fr; height: auto; }
+#more { height: 1; color: $primary; }
+.expanded #details { display: block; }
+.narrow #details { layout: vertical; }
+.narrow #steps, .narrow #facts { width: 100%; }
+
+#message { height: auto; margin: 1 4 0 4; }
+#message.warn { color: $warning; }
+
+#files { width: 100%; height: 1fr; min-height: 4; margin: 1 2 0 2; }
+#log-card { width: 100%; height: auto; margin: 1 2 0 2; padding: 0 2; border: round $primary; }
+#log-card.expanded { height: 2fr; min-height: 6; }
+#log-head { height: 1; }
+#log-more { width: auto; color: $primary; }
+#latest { width: 1fr; height: 1; margin-left: 2; color: $text-muted; text-wrap: nowrap; text-overflow: ellipsis; }
+#log { width: 1fr; height: 1fr; background: transparent; }
+.phase-queue #log-card { display: none; }
+
+#buttons { height: 3; margin: 1 2 0 2; dock: bottom; margin-bottom: 1; }
+#buttons Button { margin-right: 1; min-width: 10; }
+
+.phase-run #progress { display: block; }
+.phase-run #drop { padding: 0; border: none; }
+.phase-run #drop-title { display: none; }
+
+Button:focus { background: $primary; color: $button-color-foreground; text-style: bold underline; }
+Button.-error:focus { background: $error; color: auto; }
+
+Question, Page, Browser, Settings, Pick, Type { align: center middle; background: $background 60%; }
+.dialog { width: 78; max-width: 95%; height: auto; max-height: 95%; padding: 1 2; border: round $primary; background: $surface; }
+.dialog-title { text-style: bold; color: $primary; margin-bottom: 1; }
+.dialog-buttons { height: 3; margin-top: 1; align-horizontal: right; }
+.dialog-buttons Button { margin-left: 1; }
+.page { width: 104; }
+.page VerticalScroll { height: auto; }
+.browser, .settings { height: 90%; }
+.settings OptionList { height: 1fr; }
+.settings #about-box { height: 6; margin-top: 1; }
+.settings #said { height: auto; }
+.settings #said.warn { color: $warning; }
+#values { height: auto; }
+.browser OptionList { height: 1fr; margin-top: 1; }
+#files.empty { display: none; }
+
+/* Expanded in a window of the usual 30 rows: the list keeps what is left. */
+.with-details #files { min-height: 2; }
+.with-details #log-card { margin: 0 2; }
+.phase-run #message { margin: 0 4; }
+.phase-run #drop { margin: 0 2; }
+
+/* A low window: no frames, buttons of one row, the log in the place of the list. */
+.short.with-log #files, .short.with-details.phase-run #files { display: none; }
+.short #details { margin: 0; }
+.short.with-details.phase-run #progress { overflow-y: auto; height: 1fr; }
+.short #drop, .short #progress { border: none; padding: 0; margin: 0 2; }
+.short #drop-title { display: none; }
+.short #message { margin: 0 2; }
+.short #files { margin: 0 2; }
+.short #log-card { margin: 0 2; padding: 0; border: none; }
+.short #buttons { height: 1; margin: 0 2 1 2; }
+.short Button { height: 1; min-height: 1; border: none; }
+.short .dialog { padding: 0 2; }
+.short .dialog-title, .short .browser OptionList { margin: 0; }
+.short .browser { height: 95%; }
+.short .dialog-buttons { height: 1; }
+.short .settings { height: 95%; }
+.short .settings #about-box { height: 3; }
+.short .settings #search { height: 1; border: none; }
+.short .settings OptionList { border: none; padding: 0; margin-top: 1; }
+
+.hint { color: $text-muted; }

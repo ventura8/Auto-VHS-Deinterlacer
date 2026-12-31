@@ -40,6 +40,7 @@ mkdir -p %{buildroot}/opt/auto-vhs-deinterlacer
 mkdir -p %{buildroot}/usr/local/bin
 
 cp -r ${REPO_ROOT}/auto_deinterlancer.py %{buildroot}/opt/auto-vhs-deinterlacer/
+cp -r ${REPO_ROOT}/auto_deinterlancer_tui.py %{buildroot}/opt/auto-vhs-deinterlacer/
 cp -r ${REPO_ROOT}/config.yaml %{buildroot}/opt/auto-vhs-deinterlacer/
 cp -r ${REPO_ROOT}/install.sh %{buildroot}/opt/auto-vhs-deinterlacer/
 cp -r ${REPO_ROOT}/start.sh %{buildroot}/opt/auto-vhs-deinterlacer/

@@ -37,7 +37,7 @@ When fixing a file:
 1. **Run Pylint third**:
 
    ```powershell
-   .\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py modules .github/scripts
+   .\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
    ```
 
 1. **Address ALL remaining issues in a SINGLE PASS per file.**

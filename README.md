@@ -49,6 +49,17 @@ flowchart TD
     Step2 --> Output
 ```
 
+## 🖥️ Text Interface
+
+`start.bat` and `./start.sh` open a full-screen interface in the terminal: drop,
+paste or browse for files, follow the run, and change the settings. It works on
+Windows, Linux and macOS, and over SSH. The plain console takes over where it
+cannot run; `--no-tui` or `AUTO_VHS_TUI=0` always uses it.
+
+![The text interface during a run](assets/screenshots/tui_running.png)
+
+See [Text Interface](docs/text_interface.md) for the keys and more pictures.
+
 ## ⚡ Hardware Optimization
 
 This tool automatically detects high-end hardware (for example, RTX 5090 and
@@ -74,13 +85,13 @@ Download the official standalone application / package for your operating system
 
 - Install once: Right-click `.\install.ps1` and choose Run with PowerShell.
 - Run: Drag and drop a video file onto `start.bat` or double-click `start.bat`.
-  The launcher accepts either `.venv` or `.VENV`; if no path is supplied it opens
-  the interactive prompt. Pressing Ctrl+C or sending EOF exits cleanly.
+  The launcher accepts either `.venv` or `.VENV`. With no path it opens the
+  [text interface](docs/text_interface.md); files dropped on it start at once.
 
 #### Linux & macOS
 
 - Install once: `chmod +x install.sh && ./install.sh`
-- Run: `./start.sh path/to/video.mp4` (or `auto-vhs-deinterlacer path/to/video.mp4` when installed via package)
+- Run: `./start.sh` for the text interface, or `./start.sh /path/to/video.mp4` to start at once (or `auto-vhs-deinterlacer path/to/video.mp4` when installed via package)
 
 ### Docker & Virtualized Test Containers
 
@@ -91,7 +102,7 @@ Download the official standalone application / package for your operating system
 
 ### Configuration
 
-- Edit `config.yaml` to switch between `prores` and `av1`.
+- Press F2 in the text interface, or edit `config.yaml`, to switch between `prores` and `av1`.
 
 ## 📋 Requirements
 
@@ -133,6 +144,7 @@ This tool solves both automatically.
 
 ## ✨ Features
 
+- Full-screen text interface with a plain-console fallback.
 - Studio reference reliability with a self-contained local Python environment.
 - Archival-grade QTGMC defaults with configurable settings in `config.yaml`.
 - Smart drift correction with adaptive thresholding.
@@ -149,7 +161,7 @@ This tool solves both automatically.
 - Operating System: Windows 10/11, Linux, or macOS
 - Python 3.12
 - Coverage policy:
-  Maintain ≥90% line coverage per-file and repository-wide across product code (`auto_deinterlancer.py` and `modules/`) with branch coverage tracking; CI/automation scripts under `.github/scripts/` are validated via separate linters and metric gates.
+  Maintain ≥90% line coverage per-file and repository-wide across product code (`auto_deinterlancer.py`, `auto_deinterlancer_tui.py` and `modules/`) with branch coverage tracking; CI/automation scripts under `.github/scripts/` are validated via separate linters and metric gates.
 - Local pipeline:
   Run `.\run_pipeline_localy.ps1` (PowerShell) or `./run_pipeline_localy.sh` (POSIX bash) before pushing.
 - Dependency profiles:
@@ -170,7 +182,7 @@ This tool solves both automatically.
      - Generate a `start.bat` / `start.sh` launcher.
 1. Run:
    - Windows: Drag and drop files onto `start.bat`, or run `start.bat <video>`.
-   - Linux / macOS: Execute `./start.sh <video>`.
+   - Linux / macOS: Execute `./start.sh`, or `./start.sh <video>`.
 1. Processing:
    - The tool initializes, verifies hardware, and starts batch processing.
    - Outputs are saved beside source files with `_deinterlaced` suffixes.

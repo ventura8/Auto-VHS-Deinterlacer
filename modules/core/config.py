@@ -8,6 +8,7 @@ from typing import NoReturn
 
 import yaml
 
+from modules.core.settings_rules import CHOICES
 from modules.core.utils import (
     get_nvidia_gpu_info,
     get_project_root,
@@ -423,7 +424,7 @@ HW_SETTINGS = _load_hw_settings()
 
 
 # Validate Encoder
-VALID_ENCODERS = ["prores", "av1"]
+VALID_ENCODERS = list(CHOICES["encoder"])
 if ENCODER not in VALID_ENCODERS:
     log_error(f"ERROR: Invalid encoder '{ENCODER}' in config. Must be one of: {VALID_ENCODERS}")
     sys.exit(1)

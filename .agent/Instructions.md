@@ -26,6 +26,7 @@ The workspace provides on-demand agent skills in [`.agents/skills/`](../.agents/
 ## Current Repository Layout
 
 - `auto_deinterlancer.py`: thin entry point wrapper
+- `auto_deinterlancer_tui.py`, `modules/tui/`: full-screen text interface and its launcher
 - `modules/core/`: configuration, hardware detection, utilities, and havsfunc patching
 - `modules/runtime/`: pipeline orchestration, vspipe execution, and native fallback runtime
 - `tests/unit/`, `tests/integration/`, `tests/native/`: grouped tests by concern

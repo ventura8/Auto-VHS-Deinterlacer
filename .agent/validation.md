@@ -19,12 +19,17 @@ checks both live destinations using the controlled procedure in
 - `$tomlFiles = git ls-files "*.toml";`
   `.\.VENV\Scripts\python.exe -m poetry run taplo lint $tomlFiles`
 - `.\.VENV\Scripts\python.exe -m poetry run bandit -ll -r`
-  `auto_deinterlancer.py modules .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts`
 - `.\.VENV\Scripts\python.exe -m poetry run pip-audit`
+  `--ignore-vuln CVE-2026-137940`
+  (the only exemption: Pillow, which the optional `ml-heavy` group gets through
+  `torchvision`, has no fixed release. The app never calls it. The quality job
+  in CI does not install that group and audits without the exemption. Remove it
+  once Pillow ships a fix.)
 - `.\.VENV\Scripts\python.exe -m poetry run black --check`
-  `auto_deinterlancer.py modules tests .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts`
 - `.\.VENV\Scripts\python.exe -m isort --check-only`
-  `auto_deinterlancer.py modules tests .github/scripts`
+  `auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts`
 - `.\.VENV\Scripts\python.exe -m ruff check .`
 - `.\.VENV\Scripts\python.exe -m flake8 .`
 - `.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py`

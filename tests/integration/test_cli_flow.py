@@ -35,20 +35,14 @@ def test_setup_environment_full_branches(ad):
                 ad.setup_environment()
 
 
-def testget_input_files_full(ad):
+def testget_input_files_full(ad, tmp_path):
     """Cover the interactive prompt logic and folder scanning in get_input_files."""
     # 1. Interactive with quoted path
+    video = tmp_path / "video.mp4"
+    video.touch()
     with patch("sys.argv", ["script.py"]):
-        with patch("builtins.input", return_value='"video.mp4"'):
-            # Patch Path in modules.runtime.pipeline, not locally
-            with patch("modules.runtime.inputs.Path") as mock_path_cls:
-                mock_instance = mock_path_cls.return_value
-                mock_instance.is_file.return_value = True
-                mock_instance.exists.return_value = True
-                mock_instance.suffix = ".mp4"
-                mock_instance.resolve.return_value = mock_instance
-                files = ad.get_input_files()
-                assert len(files) == 1
+        with patch("builtins.input", return_value=f'"{video}"'):
+            assert ad.get_input_files() == [video]
 
         # 2. Interactive empty, defaults to 'input' folder
         with patch("builtins.input", side_effect=["", "q"]):

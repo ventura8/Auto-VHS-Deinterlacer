@@ -39,10 +39,10 @@ Runs AST-based security vulnerability scanning and dependency CVE audits:
 
 ```powershell
 # Bandit security scan (high and medium severity)
-.\.VENV\Scripts\python.exe -m poetry run bandit -ll -r auto_deinterlancer.py modules .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run bandit -ll -r auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 
 # pip-audit vulnerability check
-.\.VENV\Scripts\python.exe -m poetry run pip-audit
+.\.VENV\Scripts\python.exe -m poetry run pip-audit --ignore-vuln CVE-2026-137940
 ```
 
 ### 4. Python Auto-Formatting & Auto-Fixing (Pre-Lint)
@@ -51,13 +51,13 @@ Always run auto-formatters first:
 
 ```powershell
 # Auto-sort imports
-.\.VENV\Scripts\python.exe -m poetry run isort auto_deinterlancer.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run isort auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 # Auto-format Python code with Black
-.\.VENV\Scripts\python.exe -m poetry run black auto_deinterlancer.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run black auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 # Safe Ruff auto-fixes
-.\.VENV\Scripts\python.exe -m poetry run ruff check --fix auto_deinterlancer.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run ruff check --fix auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 ```
 
 ### 5. Python Strict Linting (Verification)
@@ -66,13 +66,13 @@ Check compliance against all project linters:
 
 ```powershell
 # Check formatting
-.\.VENV\Scripts\python.exe -m poetry run isort --check-only auto_deinterlancer.py modules tests .github/scripts
-.\.VENV\Scripts\python.exe -m poetry run black --check auto_deinterlancer.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run isort --check-only auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run black --check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 
 # Lint checks
-.\.VENV\Scripts\python.exe -m poetry run ruff check auto_deinterlancer.py modules tests .github/scripts
-.\.VENV\Scripts\python.exe -m poetry run flake8 auto_deinterlancer.py modules tests .github/scripts
-.\.VENV\Scripts\python.exe -m poetry run pylint auto_deinterlancer.py modules .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run ruff check auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run flake8 auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 ```
 
 ### 6. Radon Complexity & Maintainability Metrics
@@ -87,8 +87,8 @@ Compute Cyclomatic Complexity and Maintainability Index:
 .\.VENV\Scripts\python.exe -m poetry run python .github/scripts/enforce_radon_grade.py --metric mi --summary-out assets/radon_mi_summary.md
 
 # Raw & Halstead metrics logging
-.\.VENV\Scripts\python.exe -m poetry run radon raw auto_deinterlancer.py modules tests .github/scripts
-.\.VENV\Scripts\python.exe -m poetry run radon hal auto_deinterlancer.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run radon raw auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
+.\.VENV\Scripts\python.exe -m poetry run radon hal auto_deinterlancer.py auto_deinterlancer_tui.py modules tests .github/scripts
 ```
 
 Run `enforce_radon_grade.py` from the repository root: its targets and

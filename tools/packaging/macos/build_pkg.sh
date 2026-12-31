@@ -39,6 +39,7 @@ mkdir -p "${OUTPUT_DIR}"
 
 # 1. Copy Application Payload into Resources
 cp -r "${REPO_ROOT}/auto_deinterlancer.py" "${RESOURCES_DIR}/"
+cp -r "${REPO_ROOT}/auto_deinterlancer_tui.py" "${RESOURCES_DIR}/"
 cp -r "${REPO_ROOT}/config.yaml" "${RESOURCES_DIR}/"
 cp -r "${REPO_ROOT}/install.sh" "${RESOURCES_DIR}/"
 cp -r "${REPO_ROOT}/start.sh" "${RESOURCES_DIR}/"

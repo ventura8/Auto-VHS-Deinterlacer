@@ -64,7 +64,7 @@ After addressing valid findings:
 # Run linters
 .\.VENV\Scripts\python.exe -m ruff check .
 .\.VENV\Scripts\python.exe -m flake8 .
-.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py modules .github/scripts
+.\.VENV\Scripts\python.exe -m pylint auto_deinterlancer.py auto_deinterlancer_tui.py modules .github/scripts
 
 # Run local CI-parity pipeline (test suites, per-file coverage >= 90% with branch tracking, badge sync)
 .\run_pipeline_localy.ps1

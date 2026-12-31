@@ -18,4 +18,4 @@ else
     exit 1
 fi
 
-exec "$VENV_PY" auto_deinterlancer.py "$@"
+exec "$VENV_PY" auto_deinterlancer_tui.py "$@"
